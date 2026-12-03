@@ -1,11 +1,17 @@
 const fs = require("fs");
 const path = require("path");
+const mongoose = require("mongoose");
 
 const Quiz = require("../models/Form");
 const { forPublicList } = require("../utils/publicLists");
 
+// Case-insensitive exact match on a quiz name (same rule as BildeQuiz/BilderMusikk).
+const sameName = (name) =>
+  new RegExp(`^${String(name).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+
 const saveForm = async (req, res) => {
   const {
+    showId,
     page,
     quizName,
     quizInfo,
@@ -31,6 +37,29 @@ const saveForm = async (req, res) => {
   }
 
   try {
+    // Which quiz? Editing a saved quiz: the generator sends its id (showId),
+    // so find it by id, and a changed Quiz Name renames it. Finding it by
+    // name made a renamed quiz save into a NEW copy holding only that page,
+    // while the player kept the old name (client, 3 Dec 2026). A brand-new
+    // quiz (no id yet) is still found by name, as before.
+    const id = typeof showId === "string" ? showId.trim() : "";
+    let quiz = mongoose.isValidObjectId(id) ? await Quiz.findById(id) : null;
+    if (quiz) {
+      const nameTaken = await Quiz.findOne({
+        _id: { $ne: quiz._id },
+        quizName: sameName(quizName),
+      });
+      if (nameTaken) {
+        return res.status(409).json({
+          error: `A quiz named "${quizName}" already exists. Please choose a different name.`,
+          existingId: nameTaken._id,
+        });
+      }
+      quiz.quizName = quizName;
+    } else {
+      quiz = await Quiz.findOne({ quizName });
+    }
+
     // ✅ Step 1: Update local JSON file
     const isDev = process.env.NODE_ENV !== "production";
     const jsonFilePath = isDev
@@ -104,7 +133,6 @@ const saveForm = async (req, res) => {
     // then reads as 1 forever after, even with all 16 pages filled in -
     // this is exactly what broke the "Ant spørsmål" count on the catalog.
     // Read-modify-write with a real JS array avoids that ambiguity.
-    let quiz = await Quiz.findOne({ quizName });
     if (!quiz) {
       quiz = new Quiz({ quizName, screens: [], isPublic: false });
     }
@@ -119,10 +147,14 @@ const saveForm = async (req, res) => {
 
     console.log(`✅ MongoDB quiz updated for page ${page}`);
 
+    // `id` so the generator knows a new quiz's id and sends it on the next
+    // saves (the model has no `id` in its JSON).
+    const data = typeof quiz.toJSON === "function" ? quiz.toJSON() : { ...quiz };
+    data.id = String(quiz._id);
     return res.status(200).json({
       success: true,
       message: `Form saved successfully for page ${page}`,
-      data: quiz,
+      data,
     });
   } catch (error) {
     console.error("❌ Error saving form:", error);
