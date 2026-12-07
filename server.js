@@ -4,6 +4,7 @@ const connectDB = require("./config/db");
 const formRoutes = require("./routes/formRoutes");
 const imageRoutes = require("./routes/imageRoutes");
 const imageQuizRoutes = require("./routes/imageQuizRoutes");
+const plainQuizRoutes = require("./routes/plainQuizRoutes");
 const audioQuizRoutes = require("./routes/audioQuizRoutes");
 const musicRoutes = require("./routes/musicRoutes");
 const audioRoutes = require("./routes/audioRoutes");
@@ -64,6 +65,7 @@ app.use(
 app.use("/api/forms", formRoutes);
 app.use("/api/image", imageRoutes);
 app.use("/api/image-quiz", imageQuizRoutes);
+app.use("/api/plain-quiz", plainQuizRoutes);
 app.use("/api/audio-quiz", audioQuizRoutes);
 app.use("/api/music", musicRoutes);
 app.use("/api/audio", audioRoutes);

@@ -17,6 +17,7 @@ const stubs = {
   "../models/ImageQuiz": fakeModel("image"),
   "../models/ImageMusicQuiz": fakeModel("imagemusic"),
   "../models/CrosswordShow": fakeModel("crossword"),
+  "../models/PlainQuiz": fakeModel("plain"),
 };
 const origLoad = Module._load;
 Module._load = function (request, ...rest) {
@@ -43,8 +44,8 @@ test("reads a saved tier", async () => {
   assert.strictEqual((await run(getAccessTier, { type: "image", id: ID })).body.accessTier, "demo");
 });
 
-test("sets each valid tier on each of the three show types, touching only that field", async () => {
-  for (const type of ["audio", "image", "imagemusic"]) {
+test("sets each valid tier on each show type (incl. Vanlig Quiz), touching only that field", async () => {
+  for (const type of ["audio", "image", "imagemusic", "plain"]) {
     docs[type + ID] = {};
     for (const accessTier of ["restricted", "registered", "demo"]) {
       calls.length = 0;

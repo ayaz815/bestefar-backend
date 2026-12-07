@@ -92,7 +92,7 @@ const guarded = (router, method, path) => {
 
 test("player and PDF routes need a key: /api/play/*, audio-quiz player read, the three PDFs", () => {
   const play = require("../routes/playRoutes");
-  for (const type of ["audio", "image", "imagemusic"]) {
+  for (const type of ["audio", "image", "imagemusic", "plain"]) {
     assert.ok(guarded(play, "get", `/${type}/:id`), `play ${type}`);
     assert.ok(guarded(play, "get", `/${type}/:id/pdf`), `play ${type} pdf`);
   }
@@ -100,12 +100,13 @@ test("player and PDF routes need a key: /api/play/*, audio-quiz player read, the
   assert.ok(guarded(require("../routes/formRoutes"), "get", "/pdf/:id"));
   assert.ok(guarded(require("../routes/imageQuizRoutes"), "get", "/pdf/:id"));
   assert.ok(guarded(require("../routes/imageMusicQuizRoutes"), "get", "/pdf/:id"));
+  assert.ok(guarded(require("../routes/plainQuizRoutes"), "get", "/pdf/:id"));
 });
 
 test("generator routes use the login (4c), not play keys", () => {
   const requireAdmin = require("../middleware/requireAdmin");
   const handlers = (router, path) => router.stack.find((l) => l.route && l.route.path === path).route.stack.map((s) => s.handle);
-  for (const [router, path] of [[require("../routes/formRoutes"), "/get-show/:id"], [require("../routes/imageQuizRoutes"), "/get-image-quiz/:id"], [require("../routes/imageMusicQuizRoutes"), "/get-image-music-show/:id"]]) {
+  for (const [router, path] of [[require("../routes/formRoutes"), "/get-show/:id"], [require("../routes/imageQuizRoutes"), "/get-image-quiz/:id"], [require("../routes/imageMusicQuizRoutes"), "/get-image-music-show/:id"], [require("../routes/plainQuizRoutes"), "/get-plain-quiz/:id"]]) {
     const h = handlers(router, path);
     assert.strictEqual(h[0], requireAdmin, `${path}: login checked first`);
     assert.ok(!h.some((fn) => fn.name === "" && fn.length === 3 && String(fn).includes("verifyPlayKey")), `${path}: no play key`);

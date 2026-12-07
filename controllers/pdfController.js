@@ -7,14 +7,17 @@ const Quiz = require("../models/Form"); // Old model for backward compatibility
 const ImageQuiz = require("../models/ImageQuiz");
 const ImageMusic = require("../models/ImageMusicQuiz");
 const CrosswordShow = require("../models/CrosswordShow");
+const PlainQuiz = require("../models/PlainQuiz");
 const AudioQuizDoc = require("../pdf/AudioQuizDoc");
 const ImageQuizDoc = require("../pdf/ImageQuizDoc");
 const { CrosswordPDFDocument } = require("../pdf/CrosswordDoc");
+const PlainQuizDoc = require("../pdf/PlainQuizDoc");
 
 const e = React.createElement;
 
 const LOGO_URL = path.join(__dirname, "../pdf/assets/Quiz_Logo.png");
 const PARTNER_LOGO_URL = path.join(__dirname, "../pdf/assets/logo.jpeg");
+const PLAIN_LOGO_URL = path.join(__dirname, "../pdf/assets/PlainQuiz_Logo.png");
 
 // Mirrors the same two-model lookup + legacy-shape flattening already used
 // by audioQuizController.getAudioQuizById, so this PDF always reflects the
@@ -146,6 +149,34 @@ const getImageMusicPdf = async (req, res) => {
   }
 };
 
+// Vanlig Quiz (PlainQuiz): title page, answer sheets and answer key, 2 x 16 questions.
+const getPlainQuizPdf = async (req, res) => {
+  try {
+    const quiz = mongoose.isValidObjectId(req.params.id)
+      ? await PlainQuiz.findById(req.params.id).lean()
+      : null;
+    if (!quiz) return res.status(404).json({ error: "Quiz not found" });
+
+    // Indexed by position (row n = page n), like the form.
+    const quizForms = [];
+    (quiz.screens || []).forEach((s) => {
+      const page = parseInt(s && s.page, 10);
+      if (page >= 1 && page <= 32) quizForms[page - 1] = s;
+    });
+
+    const doc = e(PlainQuizDoc, {
+      quizName: quiz.quizName,
+      quizForms,
+      logoUrl: PLAIN_LOGO_URL,
+      bottomLogoUrl: PARTNER_LOGO_URL,
+    });
+    await sendPdf(res, doc, "VanligQuiz", quiz.quizName);
+  } catch (err) {
+    console.error("❌ Error generating plain quiz PDF:", err);
+    res.status(500).json({ error: "Failed to generate PDF" });
+  }
+};
+
 // TekstQuiz (crossword): blank puzzle page + solution page, as in the generator.
 const getCrosswordPdf = async (req, res) => {
   try {
@@ -173,4 +204,4 @@ const getCrosswordPdf = async (req, res) => {
   }
 };
 
-module.exports = { getAudioQuizPdf, getImageQuizPdf, getImageMusicPdf, getCrosswordPdf };
+module.exports = { getAudioQuizPdf, getImageQuizPdf, getImageMusicPdf, getCrosswordPdf, getPlainQuizPdf };

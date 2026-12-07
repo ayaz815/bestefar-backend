@@ -3,6 +3,7 @@ const Quiz = require("../models/Form");
 const ImageQuiz = require("../models/ImageQuiz");
 const ImageMusic = require("../models/ImageMusicQuiz");
 const CrosswordShow = require("../models/CrosswordShow");
+const PlainQuiz = require("../models/PlainQuiz");
 
 // Generator quizType -> model. Same keys the frontend already uses.
 const MODELS = {
@@ -10,6 +11,7 @@ const MODELS = {
   image: ImageQuiz,
   imagemusic: ImageMusic,
   crossword: CrosswordShow,
+  plain: PlainQuiz,
 };
 
 const findModel = (type, id, res) => {

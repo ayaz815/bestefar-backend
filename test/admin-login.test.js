@@ -118,11 +118,13 @@ const ADMIN_ONLY = [
   ["audioRoutes", "post", "/upload-audio/:page"], ["musicRoutes", "post", "/upload-music/:page"], ["imageRoutes", "post", "/upload-media/:page"], ["imageRoutes", "post", "/upload-image/:page"],
   ["zipRoutes", "get", "/download-zip"], ["s3UploadRoute", "get", "/s3-presigned-url"], ["s3GetUrl", "get", "/signed-url"],
   ["adminRoutes", "get", "/preview-key/:type/:id"],
+  ["plainQuizRoutes", "post", "/save-plain-quiz-form"], ["plainQuizRoutes", "get", "/get-plain-quiz/:id"], ["plainQuizRoutes", "put", "/update-plain-quiz/:id"], ["plainQuizRoutes", "delete", "/delete-plain-quiz/:id"],
 ];
 const PUBLIC = [
   ["formRoutes", "get", "/get-all"], ["imageQuizRoutes", "get", "/get-all-image-quizzes"], ["imageMusicQuizRoutes", "get", "/get-all-image-music-shows"],
   ["audioQuizRoutes", "get", "/get-all-audio-quizzes"], ["crosswordRoutes", "get", "/all"], ["crosswordRoutes", "get", "/pdf/:id"],
   ["visibilityRoutes", "get", "/:type/:id"], ["accessTierRoutes", "get", "/:type/:id"], ["adminRoutes", "post", "/login"],
+  ["plainQuizRoutes", "get", "/get-all-plain-quizzes"],
 ];
 
 test("every generator route (create/edit/delete/upload/full read) needs the login", () => {

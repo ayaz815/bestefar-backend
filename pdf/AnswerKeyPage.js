@@ -39,9 +39,10 @@ const styles = StyleSheet.create({
   spacer: { flexGrow: 1 },
 });
 
-function AnswerKeyPage({ quizName = "Untitled Quiz", slides = [] }) {
+// label/start: the Vanlig Quiz prints two sheets, 1-16 and 17-32 (PlainQuizDoc).
+function AnswerKeyPage({ quizName = "Untitled Quiz", slides = [], label = "AudioQuiz:", start = 1 }) {
   const rows = Array.from({ length: 16 }, (_, i) => ({
-    n: i + 1,
+    n: start + i,
     q: slides[i]?.question ?? "",
     a: slides[i]?.answer ?? "",
   }));
@@ -59,7 +60,7 @@ function AnswerKeyPage({ quizName = "Untitled Quiz", slides = [] }) {
         e(
           View,
           { style: styles.subRow },
-          e(Text, { style: styles.label }, "AudioQuiz:"),
+          e(Text, { style: styles.label }, label),
           e(Text, { style: styles.quizName }, quizName)
         )
       )

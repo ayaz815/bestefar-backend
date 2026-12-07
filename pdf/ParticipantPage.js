@@ -36,8 +36,9 @@ const styles = StyleSheet.create({
   },
 });
 
-function ParticipantPage({ quizName = "Untitled Quiz" }) {
-  const rows = Array.from({ length: 16 }, (_, i) => i + 1);
+// label/start: the Vanlig Quiz prints two sheets, 1-16 and 17-32 (PlainQuizDoc).
+function ParticipantPage({ quizName = "Untitled Quiz", label = "AudioQuiz:", start = 1 }) {
+  const rows = Array.from({ length: 16 }, (_, i) => start + i);
 
   return e(
     Page,
@@ -52,7 +53,7 @@ function ParticipantPage({ quizName = "Untitled Quiz" }) {
         e(
           View,
           { style: styles.subRow },
-          e(Text, { style: styles.label }, "AudioQuiz:"),
+          e(Text, { style: styles.label }, label),
           e(Text, { style: styles.quizName }, quizName)
         )
       )

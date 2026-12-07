@@ -2,9 +2,10 @@ const mongoose = require("mongoose");
 const Quiz = require("../models/Form");
 const ImageQuiz = require("../models/ImageQuiz");
 const ImageMusic = require("../models/ImageMusicQuiz");
+const PlainQuiz = require("../models/PlainQuiz");
 
 // Crosswords are left out until the generator is fully working (client, 2 Nov 2026).
-const MODELS = { audio: Quiz, image: ImageQuiz, imagemusic: ImageMusic };
+const MODELS = { audio: Quiz, image: ImageQuiz, imagemusic: ImageMusic, plain: PlainQuiz };
 const TIERS = ["restricted", "registered", "demo"];
 
 const findModel = (type, id, res) => {

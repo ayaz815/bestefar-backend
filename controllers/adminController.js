@@ -37,7 +37,7 @@ const login = (req, res) => {
 const PREVIEW_KEY_HOURS = 12;
 const previewKey = (req, res) => {
   const { type, id } = req.params;
-  if (!["audio", "image", "imagemusic"].includes(type)) {
+  if (!["audio", "image", "imagemusic", "plain"].includes(type)) {
     return res.status(400).json({ error: "Unknown quiz type" });
   }
   const exp = Math.floor(Date.now() / 1000) + PREVIEW_KEY_HOURS * 3600;

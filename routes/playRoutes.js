@@ -3,7 +3,8 @@ const requirePlayKey = require("../middleware/requirePlayKey");
 const { getAudioQuizById } = require("../controllers/audioQuizController");
 const { getImageQuizById } = require("../controllers/imageQuizController");
 const { getImageMusicShowById } = require("../controllers/imageMusicController");
-const { getAudioQuizPdf, getImageQuizPdf, getImageMusicPdf } = require("../controllers/pdfController");
+const { getPlainQuizById } = require("../controllers/plainQuizController");
+const { getAudioQuizPdf, getImageQuizPdf, getImageMusicPdf, getPlainQuizPdf } = require("../controllers/pdfController");
 
 // Read-only routes the players and the catalog's PDF buttons use. Each one needs a
 // play key once ACCESS_ENFORCE is on. The generator keeps using its own routes.
@@ -13,6 +14,7 @@ const HANDLERS = {
   audio: { show: getAudioQuizById, pdf: getAudioQuizPdf },
   image: { show: getImageQuizById, pdf: getImageQuizPdf },
   imagemusic: { show: getImageMusicShowById, pdf: getImageMusicPdf },
+  plain: { show: getPlainQuizById, pdf: getPlainQuizPdf },
 };
 
 const { signMediaInResponse } = require("../utils/privateMedia");

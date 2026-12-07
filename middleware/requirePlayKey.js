@@ -2,7 +2,7 @@ const { verifyPlayKey } = require("../utils/playKey");
 
 // Guards a player/PDF route. Does nothing until ACCESS_ENFORCE=true is set in the
 // server's .env, so shows keep opening exactly as before until the switch is on.
-// `type` is the quiz type the route serves (audio | image | imagemusic).
+// `type` is the quiz type the route serves (audio | image | imagemusic | plain).
 const requirePlayKey = (type) => (req, res, next) => {
   if (process.env.ACCESS_ENFORCE !== "true") return next();
 

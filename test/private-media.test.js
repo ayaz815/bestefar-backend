@@ -86,14 +86,16 @@ test("every route that sends shows to players or the generator signs media links
   const routes = [["playRoutes", "get", "/audio/:id"], ["playRoutes", "get", "/image/:id"], ["playRoutes", "get", "/imagemusic/:id"],
     ["audioQuizRoutes", "get", "/get-audio-quiz/:id"], ["formRoutes", "get", "/get-show/:id"], ["imageQuizRoutes", "get", "/get-image-quiz/:id"],
     ["imageMusicQuizRoutes", "get", "/get-image-music-show/:id"], ["formRoutes", "get", "/get-all"], ["imageQuizRoutes", "get", "/get-all-image-quizzes"],
-    ["imageMusicQuizRoutes", "get", "/get-all-image-music-shows"], ["audioQuizRoutes", "get", "/get-all-audio-quizzes"]];
+    ["imageMusicQuizRoutes", "get", "/get-all-image-music-shows"], ["audioQuizRoutes", "get", "/get-all-audio-quizzes"],
+    ["playRoutes", "get", "/plain/:id"], ["plainQuizRoutes", "get", "/get-plain-quiz/:id"], ["plainQuizRoutes", "get", "/get-all-plain-quizzes"]];
   const missing = routes.filter((r) => !handlersOf(...r).includes(media.signMediaInResponse)).map((r) => r.join(" "));
   assert.deepStrictEqual(missing, []);
 });
 
 test("every form-upload save strips signatures AFTER the form is parsed; JSON saves are covered in server.js", () => {
   const routes = [["formRoutes", "post", "/save-form"], ["imageQuizRoutes", "post", "/save-image-quiz-form"], ["imageMusicQuizRoutes", "post", "/save-image-music-form"],
-    ["imageMusicQuizRoutes", "put", "/update-image-music-show/:id"], ["audioQuizRoutes", "post", "/save-audio-quiz-form"]];
+    ["imageMusicQuizRoutes", "put", "/update-image-music-show/:id"], ["audioQuizRoutes", "post", "/save-audio-quiz-form"],
+    ["plainQuizRoutes", "post", "/save-plain-quiz-form"]];
   for (const r of routes) {
     const h = handlersOf(...r);
     const i = h.indexOf(media.stripMediaInBody);
