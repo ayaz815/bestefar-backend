@@ -177,7 +177,7 @@ const getPlainQuizPdf = async (req, res) => {
   }
 };
 
-// TekstQuiz (crossword): blank puzzle page + solution page, as in the generator.
+// Kryssord (crossword): blank puzzle page + solution page, as in the generator.
 const getCrosswordPdf = async (req, res) => {
   try {
     const quiz = mongoose.isValidObjectId(req.params.id)
