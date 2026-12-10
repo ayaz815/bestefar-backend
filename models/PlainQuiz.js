@@ -18,6 +18,8 @@ const PlainQuizSchema = new mongoose.Schema(
   {
     quizName: { type: String, required: true, trim: true },
     quizInfo: { type: String, trim: true, default: "" },
+    // "Forfatter" under the answer in the player (client 10 Dec 2026, layout like AudioQuiz).
+    quizAuthor: { type: String, trim: true, default: "" },
     quizType: { type: String, default: "plain", immutable: true },
     // No default on purpose: missing = public (isPublic !== false); new quizzes are created false.
     isPublic: { type: Boolean },

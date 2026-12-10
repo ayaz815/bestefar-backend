@@ -116,6 +116,47 @@ test("Info is set from page 1 only (other pages never clear it)", async () => {
   assert.strictEqual(docs[0].quizInfo, "Riktig info");
 });
 
+// ── Forfatter (author), client 10 Dec 2026: shown under the answer in the player ──
+test("Forfatter: saved (trimmed) from page 1, returned by the save; other pages never change it", async () => {
+  const r = await save({ page: 1, quizName: "Forf", quizAuthor: "  Per Olav Asplund ", question: "q", answer: "a" });
+  assert.strictEqual(r.body.data.quizAuthor, "Per Olav Asplund");
+  assert.strictEqual(docs[0].quizAuthor, "Per Olav Asplund");
+  await save({ showId: r.body.data.id, page: 2, quizName: "Forf", quizAuthor: "Someone else", question: "q2", answer: "a2" });
+  await save({ showId: r.body.data.id, page: 3, quizName: "Forf", question: "q3", answer: "a3" });
+  assert.strictEqual(docs[0].quizAuthor, "Per Olav Asplund");
+  await save({ showId: r.body.data.id, page: 1, quizName: "Forf", quizAuthor: "", question: "q", answer: "a" });
+  assert.strictEqual(docs[0].quizAuthor, "", "page 1 with an empty box clears it");
+});
+
+test("Forfatter: a new quiz without one starts empty; page 1 without the field keeps the old value", async () => {
+  const id = (await save({ page: 1, quizName: "Uten", question: "q", answer: "a" })).body.data.id;
+  assert.strictEqual(docs[0].quizAuthor, "");
+  docs[0].quizAuthor = "Kari";
+  await save({ showId: id, page: 1, quizName: "Uten", question: "q", answer: "a" });
+  assert.strictEqual(docs[0].quizAuthor, "Kari");
+});
+
+test("Forfatter: in the list, the read-one (generator + player) and the update; old quizzes without it read as empty", async () => {
+  const q = seed("Med forfatter", [1], { quizAuthor: "Per Olav Asplund" });
+  const old = seed("Gammel", [1]);
+  delete old.quizAuthor;
+  const list = (await call(ctl.getAllPlainQuizzes, {})).body.shows;
+  assert.strictEqual(list.find((s) => s.quizName === "Med forfatter").quizAuthor, "Per Olav Asplund");
+  assert.strictEqual(list.find((s) => s.quizName === "Gammel").quizAuthor, "");
+  const one = (await call(ctl.getPlainQuizById, { params: { id: String(q._id) } })).body;
+  assert.strictEqual(one.quizAuthor, "Per Olav Asplund");
+  assert.strictEqual((await call(ctl.getPlainQuizById, { params: { id: String(old._id) } })).body.quizAuthor, "");
+  await call(ctl.updatePlainQuiz, { params: { id: String(q._id) }, body: { quizName: "Med forfatter", quizAuthor: " Ola ", quizForms: [{ page: 1, question: "a" }] } });
+  assert.strictEqual(docs[0].quizAuthor, "Ola");
+  await call(ctl.updatePlainQuiz, { params: { id: String(q._id) }, body: { quizName: "Med forfatter", quizForms: [{ page: 1, question: "a" }] } });
+  assert.strictEqual(docs[0].quizAuthor, "Ola", "an update without the field keeps it");
+});
+
+test("Forfatter: the model has the field (text, trimmed, empty by default)", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "models", "PlainQuiz.js"), "utf8");
+  assert.match(src, /quizAuthor: \{ type: String, trim: true, default: "" \}/);
+});
+
 test("a new Quiz Name renames the same quiz (found by id), questions kept", async () => {
   const q = seed("Gammelt navn", [1, 2, 3]);
   const r = await save({ showId: String(q._id), page: 2, quizName: "Nytt navn", question: "Q2 ny", answer: "A2" });

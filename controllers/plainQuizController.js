@@ -1,5 +1,6 @@
-// PlainQuiz ("Vanlig Quiz", client 3 Dec 2026): Quiz Name, Info and up to 32
-// questions with Question, Answer and QuizMaster Notes. Text only, no media.
+// PlainQuiz ("Vanlig Quiz", client 3 Dec 2026): Quiz Name, Info, Forfatter (author,
+// 10 Dec 2026) and up to 32 questions with Question, Answer and QuizMaster Notes.
+// Text only, no media.
 // Same rules as BildeQuiz: the generator saves one page at a time, finds the
 // quiz by id (so a new name renames it) and a name already in use is refused (409).
 const mongoose = require("mongoose");
@@ -35,10 +36,10 @@ const nameTakenError = (quizName) =>
   `A quiz named "${quizName}" already exists. Please choose a different name.`;
 
 // POST /api/plain-quiz/save-plain-quiz-form  (one page per call)
-// body: showId (empty for a new quiz), page 1-32, quizName, quizInfo (page 1),
-//       question, answer, additionalNotes
+// body: showId (empty for a new quiz), page 1-32, quizName, quizInfo + quizAuthor
+//       (page 1), question, answer, additionalNotes
 const savePlainQuizForm = async (req, res) => {
-  const { showId, page, quizName, quizInfo, question, answer, additionalNotes } = req.body || {};
+  const { showId, page, quizName, quizInfo, quizAuthor, question, answer, additionalNotes } = req.body || {};
   const pageNo = parseInt(page, 10);
   const name = text(quizName);
   if (!name) return res.status(400).json({ error: "Quiz Name is required." });
@@ -57,7 +58,7 @@ const savePlainQuizForm = async (req, res) => {
       return res.status(409).json({ error: nameTakenError(name), existingId: taken._id });
     }
 
-    if (!quiz) quiz = new PlainQuiz({ quizName: name, quizInfo: "", isPublic: false, screens: [] });
+    if (!quiz) quiz = new PlainQuiz({ quizName: name, quizInfo: "", quizAuthor: "", isPublic: false, screens: [] });
     quiz.quizName = name;
 
     const screen = toScreen({ page: pageNo, question, answer, additionalNotes });
@@ -68,8 +69,9 @@ const savePlainQuizForm = async (req, res) => {
     screens.push(screen);
     screens.sort((a, b) => a.page - b.page);
     quiz.screens = screens;
-    // Info belongs to the whole quiz; the generator shows it on page 1 (like AudioQuiz).
+    // Info and Forfatter belong to the whole quiz; the generator shows them on page 1 (like AudioQuiz).
     if (pageNo === 1 && quizInfo !== undefined) quiz.quizInfo = text(quizInfo);
+    if (pageNo === 1 && quizAuthor !== undefined) quiz.quizAuthor = text(quizAuthor);
 
     await quiz.save();
 
@@ -80,6 +82,7 @@ const savePlainQuizForm = async (req, res) => {
         id: String(quiz._id),
         quizName: quiz.quizName,
         quizInfo: quiz.quizInfo || "",
+        quizAuthor: quiz.quizAuthor || "",
         quizType: "plain",
         screen,
       },
@@ -97,6 +100,7 @@ const toShow = (quiz) => {
     quizName: quiz.quizName,
     quizType: "plain",
     quizInfo: quiz.quizInfo || "",
+    quizAuthor: quiz.quizAuthor || "",
     isPublic: quiz.isPublic !== false,
     accessTier: quiz.accessTier || "restricted",
     quizForms,
@@ -128,6 +132,7 @@ const getPlainQuizById = async (req, res) => {
       quizName: show.quizName,
       quizType: "plain",
       quizInfo: show.quizInfo,
+      quizAuthor: show.quizAuthor,
       isPublic: show.isPublic,
       accessTier: show.accessTier,
       screens: show.quizForms,
@@ -138,9 +143,9 @@ const getPlainQuizById = async (req, res) => {
   }
 };
 
-// PUT /api/plain-quiz/update-plain-quiz/:id   body: { quizName, quizInfo?, quizForms: [...] }
+// PUT /api/plain-quiz/update-plain-quiz/:id   body: { quizName, quizInfo?, quizAuthor?, quizForms: [...] }
 const updatePlainQuiz = async (req, res) => {
-  const { quizName, quizInfo, quizForms } = req.body || {};
+  const { quizName, quizInfo, quizAuthor, quizForms } = req.body || {};
   const name = text(quizName);
   if (!name || !Array.isArray(quizForms)) {
     return res.status(400).json({ success: false, message: "Invalid payload" });
@@ -162,6 +167,7 @@ const updatePlainQuiz = async (req, res) => {
 
     const $set = { quizName: name, screens };
     if (quizInfo !== undefined) $set.quizInfo = text(quizInfo);
+    if (quizAuthor !== undefined) $set.quizAuthor = text(quizAuthor);
     const updated = await PlainQuiz.findByIdAndUpdate(req.params.id, { $set }, { new: true, runValidators: false });
     if (!updated) return res.status(404).json({ success: false, message: "Quiz not found" });
 
