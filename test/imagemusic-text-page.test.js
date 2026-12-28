@@ -174,3 +174,15 @@ test("text clean-up: Windows line ends, tabs, spaces at line ends and empty line
   assert.strictEqual(cleanText("a\n\nb"), "a\n\nb", "empty lines inside stay");
   assert.strictEqual(cleanText(null), "");
 });
+
+test("the PDF has a title (the browser's PDF viewer shows it instead of a random code), like AudioQuiz/VanligQuiz", async () => {
+  const title = (buf) => {
+    const raw = buf.toString("latin1");
+    const ref = raw.match(/\/Title (\d+) 0 R/); // the title is its own object
+    return ref ? (raw.match(new RegExp(`\\n${ref[1]} 0 obj\\n\\(([^)]*)\\)`)) || [])[1] : undefined;
+  };
+  const music = await toBuffer(React.createElement(ImageQuizDoc, { quizName: "Show", quizForms: [], quizType: "imagemusic" }));
+  const image = await toBuffer(React.createElement(ImageQuizDoc, { quizName: "Quiz", quizForms: [], quizType: "image" }));
+  assert.match(title(music) || "", /BilderMusikk_Show/);
+  assert.match(title(image) || "", /BildeQuiz_Quiz/);
+});
