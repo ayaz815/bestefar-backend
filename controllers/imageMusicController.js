@@ -58,6 +58,10 @@ const saveImageMusicForm = async (req, res) => {
     "aboutShow"
   );
   const incomingAboutShow = req.body.aboutShow || "";
+  // printText (A4 text page): show-level, sent with page 1. Unlike aboutShow an empty value
+  // is kept, so the author can remove the page again.
+  const printTextSent = Object.prototype.hasOwnProperty.call(req.body, "printText");
+  const incomingPrintText = String(req.body.printText ?? "");
 
   try {
     const existing = showId?.trim()
@@ -124,6 +128,7 @@ const saveImageMusicForm = async (req, res) => {
           $set: {
             quizName,
             aboutShow: showLevelAboutShow,
+            printText: printTextSent ? incomingPrintText : existing.printText || "",
             sharedMp3Url: sharedMp3Url || existing.sharedMp3Url || "",
             sharedMp3FileName:
               sharedMp3FileName || existing.sharedMp3FileName || "",
@@ -178,6 +183,7 @@ const saveImageMusicForm = async (req, res) => {
       quizType: "imagemusic",
       isPublic: false,
       aboutShow: incomingAboutShow || "",
+      printText: incomingPrintText,
       sharedMp3Url: sharedMp3Url || "",
       sharedMp3FileName: sharedMp3FileName || "",
       totalPages: totalPageNum,
@@ -215,6 +221,7 @@ const getAllImageMusicShows = async (req, res) => {
         isPublic: show.isPublic !== false,
         accessTier: show.accessTier || "restricted",
         aboutShow: show.aboutShow || "",
+        printText: show.printText || "",
         sharedMp3Url: show.sharedMp3Url || "",
         sharedMp3FileName: show.sharedMp3FileName || "",
         totalPages: show.totalPages || 16,
@@ -242,6 +249,7 @@ const getImageMusicShowById = async (req, res) => {
       quizName: show.quizName,
       quizType: "imagemusic",
       aboutShow: show.aboutShow || "",
+      printText: show.printText || "",
       sharedMp3Url: show.sharedMp3Url || "",
       sharedMp3FileName: show.sharedMp3FileName || "",
       totalPages: show.totalPages || 16,
@@ -265,6 +273,7 @@ const updateImageMusicShow = async (req, res) => {
       totalPages,
       imMusicMode,
       aboutShow,
+      printText,
     } = req.body;
 
     if (!quizName)
@@ -293,6 +302,8 @@ const updateImageMusicShow = async (req, res) => {
           quizName,
           aboutShow:
             aboutShow !== undefined ? aboutShow : existing?.aboutShow || "",
+          printText:
+            printText !== undefined ? String(printText) : existing?.printText || "",
           sharedMp3Url: sharedMp3Url || "",
           sharedMp3FileName: sharedMp3FileName || "",
           totalPages: parseInt(totalPages, 10) || 16,

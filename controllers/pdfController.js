@@ -141,6 +141,7 @@ const getImageMusicPdf = async (req, res) => {
       quizName: quiz.quizName,
       quizForms,
       quizType: "imagemusic",
+      printText: quiz.printText || "",
     });
     await sendPdf(res, doc, "BilderMusikk", quiz.quizName);
   } catch (err) {

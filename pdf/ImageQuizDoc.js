@@ -13,6 +13,8 @@ const {
   Font,
 } = require("@react-pdf/renderer");
 
+const { TextPage, cleanText } = require("./TextPage");
+
 const e = React.createElement;
 
 const ASSETS = path.join(__dirname, "assets");
@@ -151,7 +153,8 @@ const TableRow = ({ number, questionText, answerCell }) => /* @__PURE__ */ e(Vie
 const DynamicPDFDocument = ({
   quizName = "",
   quizForms = [],
-  quizType = "image"
+  quizType = "image",
+  printText = ""
 }) => {
   const normalizedForms = Array(16).fill(null).map((_, i) => quizForms[i] || {});
   const formTypes = normalizedForms.map((form) => ({
@@ -159,7 +162,9 @@ const DynamicPDFDocument = ({
     type: form.imageQuestionType || "single-question"
   }));
   const hasMultiple = formTypes.some((f) => f.type === "multiple-questions");
-  return /* @__PURE__ */ e(Document, null, /* @__PURE__ */ e(Page, { size: "A4", style: styles.page }, /* @__PURE__ */ e(View, { style: styles.coverContainer }, /* @__PURE__ */ e(Text, { style: styles.title }, "Velkommen til ", quizType === "image" ? "BildeQuiz" : "MusikkQuiz"), /* @__PURE__ */ e(Text, { style: styles.subtitle }, "- en ny dimensjon innen kunnskapsleker"), /* @__PURE__ */ e(Text, { style: styles.themeLabel }, "Tema:"), /* @__PURE__ */ e(Text, { style: styles.themeName }, quizName), /* @__PURE__ */ e(Text, { style: styles.instructions }, "Skriv ut de f\xF8lgende 2 sidene \u2013 henholdsvis f\xF8r og etter svarene er avgitt \u2013 og del ut til deltagerne."), /* @__PURE__ */ e(Text, { style: styles.boldText }, hasMultiple ? "Blandet versjon" : "Ett svar versjon"), /* @__PURE__ */ e(Image, { src: logo, style: styles.logo }))), /* @__PURE__ */ e(Page, { size: "A4", style: styles.page }, /* @__PURE__ */ e(View, { style: styles.headerRowFirst }, /* @__PURE__ */ e(Text, { style: styles.quizName }, quizName)), /* @__PURE__ */ e(ColumnHeaders, { leftLabel: "Sp\xF8rsm\xE5lene:", answerLabel: "Svarene:" }), /* @__PURE__ */ e(Text, { style: styles.hintText }, hasMultiple ? "Sett en ring rundt det korrekte svaret (A B C for flervalgssp\xF8rsm\xE5l)" : "Skriv svaret ditt i feltet til h\xF8yre"), /* @__PURE__ */ e(View, { style: styles.table }, formTypes.map((form, index) => {
+  // BilderMusikk: the author's A4 text page comes first (client 28 Dec 2026), when there is one.
+  const textPage = cleanText(printText) ? e(TextPage, { kind: "BilderMusikk", title: quizName, text: printText }) : null;
+  return /* @__PURE__ */ e(Document, null, textPage, /* @__PURE__ */ e(Page, { size: "A4", style: styles.page }, /* @__PURE__ */ e(View, { style: styles.coverContainer }, /* @__PURE__ */ e(Text, { style: styles.title }, "Velkommen til ", quizType === "image" ? "BildeQuiz" : "MusikkQuiz"), /* @__PURE__ */ e(Text, { style: styles.subtitle }, "- en ny dimensjon innen kunnskapsleker"), /* @__PURE__ */ e(Text, { style: styles.themeLabel }, "Tema:"), /* @__PURE__ */ e(Text, { style: styles.themeName }, quizName), /* @__PURE__ */ e(Text, { style: styles.instructions }, "Skriv ut de f\xF8lgende 2 sidene \u2013 henholdsvis f\xF8r og etter svarene er avgitt \u2013 og del ut til deltagerne."), /* @__PURE__ */ e(Text, { style: styles.boldText }, hasMultiple ? "Blandet versjon" : "Ett svar versjon"), /* @__PURE__ */ e(Image, { src: logo, style: styles.logo }))), /* @__PURE__ */ e(Page, { size: "A4", style: styles.page }, /* @__PURE__ */ e(View, { style: styles.headerRowFirst }, /* @__PURE__ */ e(Text, { style: styles.quizName }, quizName)), /* @__PURE__ */ e(ColumnHeaders, { leftLabel: "Sp\xF8rsm\xE5lene:", answerLabel: "Svarene:" }), /* @__PURE__ */ e(Text, { style: styles.hintText }, hasMultiple ? "Sett en ring rundt det korrekte svaret (A B C for flervalgssp\xF8rsm\xE5l)" : "Skriv svaret ditt i feltet til h\xF8yre"), /* @__PURE__ */ e(View, { style: styles.table }, formTypes.map((form, index) => {
     const isMultiple = form.type === "multiple-questions";
     const answerCell = isMultiple ? /* @__PURE__ */ e(
       View,

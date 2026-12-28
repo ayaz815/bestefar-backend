@@ -34,6 +34,9 @@ const ImageMusicSchema = new mongoose.Schema(
     accessTier: { type: String, enum: ['restricted', 'registered', 'demo'] },
     // Show-level field — entered once on page 1, displayed on all slides in the notes panel
     aboutShow: { type: String, default: "" },
+    // A4 text page at the front of the print-out (client 28 Dec 2026: instructions for the
+    // presenter, logo at the bottom). Plain text, written on page 1 in the generator. Empty = none.
+    printText: { type: String, default: "" },
     sharedMp3Url: { type: String, default: "" },
     sharedMp3FileName: { type: String, default: "" },
     totalPages: { type: Number, default: 16, min: 16, max: 32 },
