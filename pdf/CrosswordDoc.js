@@ -50,7 +50,9 @@ const clueFont = (count) => (count <= 20 ? 12 : count <= 34 ? 11 : 10);
 
 // Square size: as wide as the page allows (max 12 mm). If the clues then do not fit under the
 // grid, shrink it (not below 7 mm) to keep everything on one page; if even that is not enough,
-// keep the big squares and let the clues continue on the next page.
+// two sheets: the grid alone on the first (squares as big as the page allows), all the clues
+// together on the second (31 Dec 2026: a 30-word crossword with a 22-row grid had 3 + 3 clues
+// under the grid and the other 24 on sheet 2).
 const PAGE_ROOM = PAGE_H - MARGIN * 2 - 18 - 62; // minus footer and header
 const COMFORT = 20; // 7 mm: one sheet per table beats bigger squares on two sheets
 const COL_W = (USABLE_W - 22) / 2; // one clue column
@@ -59,14 +61,22 @@ const COL_W = (USABLE_W - 22) / 2; // one clue column
 // 2026: a 22-word crossword put its last 2 clues alone on a 2nd sheet because wrapped clues
 // were counted as one line; then both live crosswords put their last answer alone on a 3rd
 // sheet: on the answer key the answer, in bold capitals, sits beside the clue and leaves it less
-// room). Words are not split here; react-pdf may split a long one, which only saves a line.
+// room). A long answer goes on its own line under its clue (see answerBelow).
 const FONTS = path.join(__dirname, "fonts");
 const ARIAL = fontkit.openSync(path.join(FONTS, "arial.ttf"));
 const ARIAL_BOLD = fontkit.openSync(path.join(FONTS, "arialbd.ttf"));
 const textWidth = (font, text, size) => (font.layout(text).advanceWidth / font.unitsPerEm) * size;
+// Answer key: an answer wider than 40 % of the column goes under its clue instead of beside it
+// (31 Dec 2026: KVITEBJØRNKONGVALEMON left its clue a strip one word wide).
+const answerBelow = (w, size) => textWidth(ARIAL_BOLD, w.word || "", size) + 6 > COL_W * 0.4;
+// Words are kept whole: react-pdf splits words by English rules ("Teskjek-jerringa", 31 Dec
+// 2026). Only a word longer than any answer can be (21 letters) may still be split, so nothing
+// can run outside its column.
+const wholeWords = (word) => ([...word].length > 21 ? word.match(/.{1,12}/gu) : [word]);
 const clueLines = (w, size, solved = false) => {
   const text = `${w.clue || "(mangler ledetråd)"} (${[...(w.word || "")].length})`;
-  const room = Math.max(size * 3, COL_W - size * 2 - 5 - (solved ? textWidth(ARIAL_BOLD, w.word || "", size) + 6 : 0));
+  const beside = solved && !answerBelow(w, size);
+  const room = Math.max(size * 3, COL_W - size * 2 - 5 - (beside ? textWidth(ARIAL_BOLD, w.word || "", size) + 6 : 0));
   const space = textWidth(ARIAL, " ", size);
   let lines = 1;
   let used = 0;
@@ -81,7 +91,7 @@ const clueLines = (w, size, solved = false) => {
       used = wide % room;
     } else used += (used ? space : 0) + wide;
   }
-  return lines;
+  return lines + (solved && !beside ? 1 : 0);
 };
 // Height of the clue lists under the grid (the longer of the two columns, plus the heading).
 const cluesHeight = (words, size, solved) => {
@@ -94,16 +104,18 @@ const cluesHeight = (words, size, solved) => {
 // 20 clues, only fitted with 11 pt clues). words: the placed words (or just how many).
 // solved: the answer key, planned on its own: its clues wrap more (the answers sit beside
 // them), and as nobody writes in it, its squares may go down to the smallest size.
+// oneSheet false = grid on one sheet, clues on the next.
 const pageLayout = (rows, cols, words, solved = false) => {
   const base = clueFont(typeof words === "number" ? words : words.length);
   const wide = Math.min(MAX_CELL, Math.floor(USABLE_W / cols), Math.floor((PAGE_ROOM - 40) / rows));
   for (const size of [base, base - 1]) {
     const clueNeed = cluesHeight(words, size, solved) + 18 + 8;
-    if (rows * wide + clueNeed <= PAGE_ROOM) return { cell: Math.max(MIN_CELL, wide), size };
+    if (rows * wide + clueNeed <= PAGE_ROOM) return { cell: Math.max(MIN_CELL, wide), size, oneSheet: true };
     const fit = Math.floor((PAGE_ROOM - clueNeed) / rows);
-    if (fit >= (solved ? MIN_CELL : COMFORT)) return { cell: fit, size };
+    if (fit >= (solved ? MIN_CELL : COMFORT)) return { cell: fit, size, oneSheet: true };
   }
-  return { cell: Math.max(MIN_CELL, wide), size: base }; // big squares, the clues go on to the next page
+  const alone = Math.min(MAX_CELL, Math.floor(USABLE_W / cols), Math.floor((PAGE_ROOM - 20) / rows));
+  return { cell: Math.max(MIN_CELL, alone), size: base, oneSheet: false };
 };
 const cellSize = (rows, cols, words) => pageLayout(rows, cols, words).cell;
 
@@ -149,20 +161,23 @@ const ClueList = ({ title, words, solved, size }) =>
     View,
     { style: s.clueCol },
     e(Text, { style: s.clueHead, fixed: false }, title),
-    words.map((w) =>
-      e(
+    words.map((w) => {
+      const clue = e(
+        Text,
+        { style: [s.clueText, { fontSize: size }], hyphenationCallback: wholeWords },
+        w.clue ? `${w.clue} ` : e(Text, { style: s.noClue }, "(mangler ledetråd) "),
+        `(${[...w.word].length})`
+      );
+      const answer = solved ? e(Text, { style: [s.answer, { fontSize: size }], hyphenationCallback: wholeWords }, w.word) : null;
+      const below = solved && answerBelow(w, size);
+      return e(
         View,
         { key: `${w.direction}${w.number}`, style: s.clueItem, wrap: false },
         e(Text, { style: [s.clueNum, { fontSize: size, width: size * 2 }] }, `${w.number}.`),
-        e(
-          Text,
-          { style: [s.clueText, { fontSize: size }] },
-          w.clue ? `${w.clue} ` : e(Text, { style: s.noClue }, "(mangler ledetråd) "),
-          `(${[...w.word].length})`
-        ),
-        solved ? e(Text, { style: [s.answer, { fontSize: size }] }, w.word) : null
-      )
-    )
+        below ? e(View, { style: { flex: 1 } }, clue, e(View, { style: { flexDirection: "row" } }, e(Text, { style: { ...s.answer, marginLeft: 0, fontSize: size } }, w.word))) : clue,
+        below ? null : answer
+      );
+    })
   );
 
 const CWPage = ({ puzzle, solved }) => {
@@ -173,26 +188,34 @@ const CWPage = ({ puzzle, solved }) => {
   const across = words.filter((w) => w.direction === "across").sort((a, b) => a.number - b.number);
   const down = words.filter((w) => w.direction === "down").sort((a, b) => a.number - b.number);
   const numbers = new Map(words.map((w) => [`${w.row},${w.col}`, w.number]));
-  const { cell, size } = rows && cols ? pageLayout(rows, cols, words, solved) : { cell: MAX_CELL, size: clueFont(words.length) };
+  const { cell, size, oneSheet } = rows && cols ? pageLayout(rows, cols, words, solved) : { cell: MAX_CELL, size: clueFont(words.length), oneSheet: true };
   const today = new Date().toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric" });
-  return e(
-    Page,
-    { size: "A4", style: s.page },
+  // the same heading on the clue sheet when there are two, so the sheets stay together
+  const header = (key) =>
     e(
       View,
-      { style: s.header },
+      { key, style: s.header },
       e(View, { style: { flex: 1 } }, e(Text, { style: s.kind }, "Kryssord"), e(Text, { style: s.title }, puzzle.quizName || "Kryssord")),
       solved
         ? e(Text, { style: s.badge }, "FASIT")
         : e(View, { style: s.meta }, e(Text, { style: s.metaLabel }, "Gruppe:"), e(View, { style: s.metaLine }), e(Text, { style: s.metaLabel }, "Dato:"), e(View, { style: [s.metaLine, { marginRight: 0 }] }))
-    ),
+    );
+  return e(
+    Page,
+    { size: "A4", style: s.page },
+    header("top"),
     rows && cols ? e(Grid, { grid, numbers, cell, solved }) : null,
     e(
       View,
-      { style: s.clues },
-      e(ClueList, { title: "Vannrett", words: across, solved, size }),
-      e(View, { style: { width: 22 } }),
-      e(ClueList, { title: "Loddrett", words: down, solved, size })
+      { break: !oneSheet, style: { flexDirection: "column" } },
+      oneSheet ? null : header("clues"),
+      e(
+        View,
+        { style: s.clues },
+        e(ClueList, { title: "Vannrett", words: across, solved, size }),
+        e(View, { style: { width: 22 } }),
+        e(ClueList, { title: "Loddrett", words: down, solved, size })
+      )
     ),
     e(View, { style: s.footer, fixed: true }, e(Text, { style: s.footerText }, "bestefar.no"), e(Text, { style: s.footerText }, today))
   );
@@ -210,4 +233,4 @@ const CrosswordPDFDocument = ({ puzzle, part = "both" }) => {
   );
 };
 
-module.exports = { CrosswordPDFDocument, cellSize, pageLayout, clueLines };
+module.exports = { CrosswordPDFDocument, cellSize, pageLayout, clueLines, answerBelow, wholeWords };

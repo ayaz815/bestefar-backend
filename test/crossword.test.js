@@ -59,7 +59,7 @@ Module._load = function (request, ...rest) {
 };
 const ctl = require("../controllers/crosswordController");
 const { getCrosswordPdf } = require("../controllers/pdfController");
-const { CrosswordPDFDocument, cellSize, pageLayout, clueLines } = require("../pdf/CrosswordDoc");
+const { CrosswordPDFDocument, cellSize, pageLayout, clueLines, answerBelow, wholeWords } = require("../pdf/CrosswordDoc");
 const { cleanCrossword, playShape, trimGrid } = require("../utils/crossword");
 
 const call = async (fn, req) => {
@@ -369,10 +369,87 @@ test("REGRESSION (30 Dec 2026, both live crosswords): the answer key put its las
   }
 });
 
-test("every test crossword up to 36 words: players' sheet and answer key on one sheet each", async () => {
-  for (const fx of Object.values(FIX).filter((f) => f.placedWords.length <= 36)) {
-    for (const part of ["blank", "solution"]) assert.strictEqual(await printed(fx, part), 1, `${fx.quizName} ${part}`);
+test("the page plan matches the real print-out, for every test crossword: one sheet when it fits, else the grid on one sheet and the clues on the next", async () => {
+  for (const [key, fx] of Object.entries(FIX)) {
+    for (const part of ["blank", "solution"]) {
+      const plan = pageLayout(fx.rows, fx.cols, fx.placedWords, part === "solution");
+      assert.strictEqual(await printed(fx, part), plan.oneSheet ? 1 : 2, `${key} ${part}`);
+    }
   }
+  // the 36-word and smaller crosswords with a grid up to 20 rows all fit one sheet
+  for (const key of ["jul", "aeoa", "norge", "ung", "vaer", "snipp", "toner"]) assert.ok(pageLayout(FIX[key].rows, FIX[key].cols, FIX[key].placedWords).oneSheet, key);
+});
+
+// Every Text of the clue lists on a page (with its props).
+const clueTexts = (el, out = []) => {
+  if (!el || typeof el !== "object") return out;
+  if (Array.isArray(el)) { el.forEach((x) => clueTexts(x, out)); return out; }
+  if (typeof el.type === "function") return clueTexts(el.type(el.props), out);
+  const st = [].concat(el.props?.style || []);
+  if (st.some((x) => x && x.lineHeight === 1.3)) out.push(el);
+  React.Children.forEach(el.props?.children, (k) => clueTexts(k, out));
+  return out;
+};
+
+test("REGRESSION (31 Dec 2026, 10 new crosswords): Norwegian words are not split by English rules (\"Teskjek-jerringa\"); only a word too long for any column may be", () => {
+  assert.deepStrictEqual(wholeWords("Teskjekjerringa"), ["Teskjekjerringa"]);
+  assert.deepStrictEqual(wholeWords("Kvitebjørnkongvalemon"), ["Kvitebjørnkongvalemon"], "21 letters: still whole");
+  const long = "Æ".repeat(30);
+  assert.ok(wholeWords(long).length > 1 && wholeWords(long).join("") === long, "30 letters: split, nothing lost");
+  for (const part of ["blank", "solution"]) {
+    const list = pages(FIX.toner, part).flatMap((pg) => clueTexts(pg));
+    assert.ok(list.length >= FIX.toner.placedWords.length);
+    assert.ok(list.every((t) => t.props.hyphenationCallback === wholeWords), `${part}: every clue keeps whole words`);
+  }
+});
+
+test("REGRESSION (31 Dec 2026, 10 new crosswords): too big for one sheet = the grid alone on sheet 1 (bigger squares), ALL the clues together on sheet 2 with the same heading", async () => {
+  for (const key of ["hvem", "hytta"]) {
+    const fx = FIX[key]; // 30 words in a 22 x 20 grid; 40 words in 23 x 23
+    for (const part of ["blank", "solution"]) {
+      const plan = pageLayout(fx.rows, fx.cols, fx.placedWords, part === "solution");
+      assert.strictEqual(plan.oneSheet, false, `${key} ${part}`);
+      assert.strictEqual(plan.cell, Math.min(34, Math.floor(523 / fx.cols), Math.floor((842 - 72 - 18 - 62 - 20) / fx.rows)), "squares as big as sheet 1 allows");
+      assert.strictEqual(await printed(fx, part), 2, `${key} ${part}: 2 sheets`);
+      // the clue block starts a new page and repeats the heading (name; FASIT on the answer key)
+      const page = CrosswordPDFDocument({ puzzle: fx, part }).props.children.filter(Boolean)[0];
+      const kids = React.Children.toArray(page.type(page.props).props.children);
+      const block = kids.find((k) => k?.props?.break === true);
+      assert.ok(block, "the clues start on sheet 2");
+      const words = texts(block);
+      assert.ok(words.includes(fx.quizName), "heading on sheet 2");
+      assert.strictEqual(words.includes("FASIT"), part === "solution");
+      for (const w of fx.placedWords) assert.ok(words.some((t) => t.includes(w.clue)), `${w.word}: clue on sheet 2`);
+    }
+  }
+  // one sheet when it fits: no break
+  const page = CrosswordPDFDocument({ puzzle: FIX.norge, part: "blank" }).props.children.filter(Boolean)[0];
+  assert.ok(!React.Children.toArray(page.type(page.props).props.children).some((k) => k?.props?.break === true));
+});
+
+test("REGRESSION (31 Dec 2026, 10 new crosswords): a long answer on the answer key goes under its clue, not beside it in a strip one word wide", () => {
+  const fx = FIX.snipp; // KVITEBJØRNKONGVALEMON (21 letters)
+  const long = fx.placedWords.find((w) => w.word === "KVITEBJØRNKONGVALEMON");
+  const short = fx.placedWords.find((w) => w.word === "TROLL");
+  assert.ok(answerBelow(long, 12) && !answerBelow(short, 12));
+  // under the clue: the clue gets the whole column, plus one line for the answer
+  assert.strictEqual(clueLines(long, 12, true), clueLines(long, 12) + 1);
+  assert.ok(clueLines(short, 12, true) >= clueLines(short, 12));
+  const sol = pages(fx, "solution")[0];
+  const items = [];
+  const find = (el) => {
+    if (!el || typeof el !== "object") return;
+    if (Array.isArray(el)) return el.forEach(find);
+    if (typeof el.type === "function") return find(el.type(el.props));
+    if (el.props?.wrap === false) items.push(el);
+    React.Children.forEach(el.props?.children, find);
+  };
+  find(sol);
+  const item = (word) => items.find((it) => texts(it).includes(word));
+  // long: [number, column(clue, answer)]; short: [number, clue, answer]
+  assert.strictEqual(React.Children.toArray(item(long.word).props.children).length, 2);
+  assert.strictEqual(React.Children.toArray(item(short.word).props.children).length, 3);
+  assert.ok(texts(item(long.word)).includes(long.word));
 });
 
 test("clue lines: a long clue counts as 2 lines (so the page plan is right), a short one as 1; an answer beside it leaves less room", () => {
