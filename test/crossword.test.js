@@ -59,7 +59,7 @@ Module._load = function (request, ...rest) {
 };
 const ctl = require("../controllers/crosswordController");
 const { getCrosswordPdf } = require("../controllers/pdfController");
-const { CrosswordPDFDocument, cellSize } = require("../pdf/CrosswordDoc");
+const { CrosswordPDFDocument, cellSize, clueLines } = require("../pdf/CrosswordDoc");
 const { cleanCrossword, playShape, trimGrid } = require("../utils/crossword");
 
 const call = async (fn, req) => {
@@ -321,4 +321,37 @@ test("playShape and the print-out ignore '' and padding in old grids", () => {
   const shape = playShape({ quizName: "x", grid: [["A", ""], [null, "B"]], placedWords: [] });
   assert.deepStrictEqual(shape.grid, [["A", null], [null, "B"]]);
   assert.deepStrictEqual(gridLetters(pages({ quizName: "x", grid: [["O", "S", ""]], placedWords: [{ word: "OS", row: 0, col: 0, direction: "across", number: 1 }] }, "solution")[0]), ["O", "S"]);
+});
+
+test("REGRESSION (30 Dec 2026, first crossword made on live): 22 words with long clues = ONE players' sheet, not a 2nd sheet with 2 clues", async () => {
+  const fx = FIX.norge; // "På kryss og tvers av Norge", 17 x 17, built by the new generator on live
+  assert.strictEqual(fx.placedWords.length, 22);
+  await create(body(fx));
+  docs[0].isPublic = true;
+  const id = String(docs[0]._id);
+  const blank = (await call(getCrosswordPdf, { params: { id }, query: { part: "blank" } })).buffer;
+  assert.strictEqual(pageCount(blank), 1, "players' print-out on one sheet");
+  const cell = cellSize(fx.rows, fx.cols, fx.placedWords);
+  assert.ok(cell >= 20 && cell * fx.cols <= 523, `${cell} pt squares (at least 7 mm)`);
+  // both pages draw the same grid size
+  const sizes = pages(fx, "both").map((pg) => {
+    let w = 0;
+    const find = (el) => {
+      if (!el || typeof el !== "object" || w) return;
+      if (Array.isArray(el)) return el.forEach(find);
+      if (typeof el.type === "function") return find(el.type(el.props));
+      if (el.props?.style?.borderRightWidth === 1 && el.props.style.width) w = el.props.style.width;
+      React.Children.forEach(el.props?.children, find);
+    };
+    find(pg);
+    return w;
+  });
+  assert.deepStrictEqual(sizes, [cell, cell]);
+});
+
+test("clue lines: a long clue counts as 2 lines (so the page plan is right), a short one as 1", () => {
+  assert.strictEqual(clueLines({ clue: "Skogens konge", word: "ELG" }, 11), 1);
+  assert.strictEqual(clueLines({ clue: "Instrument med understrenger fra Vestlandet", word: "HARDINGFELE" }, 11), 2);
+  assert.strictEqual(clueLines({ clue: "", word: "OSLO" }, 11), 1, "(mangler ledetråd) (4)");
+  assert.ok(clueLines({ clue: "ord ".repeat(60), word: "AB" }, 12) >= 5);
 });

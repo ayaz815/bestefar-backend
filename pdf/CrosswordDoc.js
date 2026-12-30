@@ -45,12 +45,36 @@ const s = StyleSheet.create({
 const clueFont = (count) => (count <= 20 ? 12 : count <= 34 ? 11 : 10);
 
 // Square size: as wide as the page allows (max 12 mm). If the clues then do not fit under the
-// grid, shrink it (not below 8 mm) to keep everything on one page; if even that is not enough,
+// grid, shrink it (not below 7 mm) to keep everything on one page; if even that is not enough,
 // keep the big squares and let the clues continue on the next page.
 const PAGE_ROOM = PAGE_H - MARGIN * 2 - 18 - 62; // minus footer and header
-const COMFORT = 22;
-const cellSize = (rows, cols, clueCount, fontSize = clueFont(clueCount)) => {
-  const clueNeed = (Math.ceil(clueCount / 2) + 2) * (fontSize * 1.3 + 3) + 18;
+const COMFORT = 20; // 7 mm: one sheet per table beats bigger squares on two sheets
+const COL_W = (USABLE_W - 22) / 2; // one clue column
+
+// Lines a clue takes in its column (long clues wrap; 30 Dec 2026: a 22-word crossword put its
+// last 2 clues alone on a second sheet because wrapped clues were counted as one line).
+const clueLines = (w, size) => {
+  const text = `${w.clue || "(mangler ledetråd)"} (${[...(w.word || "")].length})`;
+  const perLine = Math.max(10, Math.floor((COL_W - size * 2 - 5) / (size * 0.53)));
+  let lines = 1;
+  let used = 0;
+  for (const part of text.split(/\s+/)) {
+    if (used && used + 1 + part.length > perLine) {
+      lines++;
+      used = part.length;
+    } else used += (used ? 1 : 0) + part.length;
+  }
+  return lines;
+};
+// Height of the clue lists under the grid (the longer of the two columns, plus the heading).
+const cluesHeight = (words, size) => {
+  if (typeof words === "number") return (Math.ceil(words / 2) + 2) * (size * 1.3 + 3);
+  const col = (dir) => words.filter((w) => w.direction === dir).reduce((h, w) => h + clueLines(w, size) * size * 1.3 + 3, 0);
+  return Math.max(col("across"), col("down")) + 30;
+};
+// words: the placed words (or just how many there are)
+const cellSize = (rows, cols, words, fontSize = clueFont(typeof words === "number" ? words : words.length)) => {
+  const clueNeed = cluesHeight(words, fontSize) + 18 + 8;
   const wide = Math.min(MAX_CELL, Math.floor(USABLE_W / cols), Math.floor((PAGE_ROOM - 40) / rows));
   if (rows * wide + clueNeed <= PAGE_ROOM) return Math.max(MIN_CELL, wide);
   const fit = Math.floor((PAGE_ROOM - clueNeed) / rows);
@@ -124,7 +148,7 @@ const CWPage = ({ puzzle, solved }) => {
   const across = words.filter((w) => w.direction === "across").sort((a, b) => a.number - b.number);
   const down = words.filter((w) => w.direction === "down").sort((a, b) => a.number - b.number);
   const numbers = new Map(words.map((w) => [`${w.row},${w.col}`, w.number]));
-  const cell = rows && cols ? cellSize(rows, cols, words.length) : MAX_CELL;
+  const cell = rows && cols ? cellSize(rows, cols, words) : MAX_CELL; // the same on both pages
   const size = clueFont(words.length);
   const today = new Date().toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric" });
   return e(
@@ -162,4 +186,4 @@ const CrosswordPDFDocument = ({ puzzle, part = "both" }) => {
   );
 };
 
-module.exports = { CrosswordPDFDocument, cellSize };
+module.exports = { CrosswordPDFDocument, cellSize, clueLines };
