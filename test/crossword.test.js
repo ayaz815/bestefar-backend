@@ -59,7 +59,7 @@ Module._load = function (request, ...rest) {
 };
 const ctl = require("../controllers/crosswordController");
 const { getCrosswordPdf } = require("../controllers/pdfController");
-const { CrosswordPDFDocument, cellSize, clueLines } = require("../pdf/CrosswordDoc");
+const { CrosswordPDFDocument, cellSize, pageLayout, clueLines } = require("../pdf/CrosswordDoc");
 const { cleanCrossword, playShape, trimGrid } = require("../utils/crossword");
 
 const call = async (fn, req) => {
@@ -354,4 +354,30 @@ test("clue lines: a long clue counts as 2 lines (so the page plan is right), a s
   assert.strictEqual(clueLines({ clue: "Instrument med understrenger fra Vestlandet", word: "HARDINGFELE" }, 11), 2);
   assert.strictEqual(clueLines({ clue: "", word: "OSLO" }, 11), 1, "(mangler ledetråd) (4)");
   assert.ok(clueLines({ clue: "ord ".repeat(60), word: "AB" }, 12) >= 5);
+});
+
+test("REGRESSION (30 Dec 2026, second live crossword): 19 x 19 with 20 clues = one players' sheet with 1 pt smaller clues", async () => {
+  const fx = FIX.ung; // "Da bestefar var ung", built by the new generator on live
+  assert.deepStrictEqual([fx.rows, fx.placedWords.length], [19, 20]);
+  const layout = pageLayout(fx.rows, fx.cols, fx.placedWords);
+  assert.deepStrictEqual(layout.size, 11, "12 pt clues did not fit with 7 mm squares, 11 pt do");
+  assert.ok(layout.cell >= 20);
+  await create(body(fx));
+  docs[0].isPublic = true;
+  const blank = (await call(getCrosswordPdf, { params: { id: String(docs[0]._id) }, query: { part: "blank" } })).buffer;
+  assert.strictEqual(pageCount(blank), 1);
+  // the clue text is drawn at the size the page plan chose
+  const sizes = new Set();
+  const walk = (el) => {
+    if (!el || typeof el !== "object") return;
+    if (Array.isArray(el)) return el.forEach(walk);
+    if (typeof el.type === "function") return walk(el.type(el.props));
+    const st = [].concat(el.props?.style || []);
+    if (st.some((x) => x && x.lineHeight === 1.3)) st.forEach((x) => x && x.fontSize && sizes.add(x.fontSize));
+    React.Children.forEach(el.props?.children, walk);
+  };
+  walk(pages(fx, "blank")[0]);
+  assert.deepStrictEqual([...sizes], [11]);
+  // the normal size stays when it fits
+  assert.strictEqual(pageLayout(FIX.jul.rows, FIX.jul.cols, FIX.jul.placedWords).size, 12);
 });

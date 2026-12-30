@@ -72,15 +72,21 @@ const cluesHeight = (words, size) => {
   const col = (dir) => words.filter((w) => w.direction === dir).reduce((h, w) => h + clueLines(w, size) * size * 1.3 + 3, 0);
   return Math.max(col("across"), col("down")) + 30;
 };
-// words: the placed words (or just how many there are)
-const cellSize = (rows, cols, words, fontSize = clueFont(typeof words === "number" ? words : words.length)) => {
-  const clueNeed = cluesHeight(words, fontSize) + 18 + 8;
+// Square size + clue text size for the page. Tries the normal clue size first, then 1 pt
+// smaller, before giving up on one sheet (30 Dec 2026: "Da bestefar var ung", 19 x 19 with
+// 20 clues, only fitted with 11 pt clues). words: the placed words (or just how many).
+const pageLayout = (rows, cols, words) => {
+  const base = clueFont(typeof words === "number" ? words : words.length);
   const wide = Math.min(MAX_CELL, Math.floor(USABLE_W / cols), Math.floor((PAGE_ROOM - 40) / rows));
-  if (rows * wide + clueNeed <= PAGE_ROOM) return Math.max(MIN_CELL, wide);
-  const fit = Math.floor((PAGE_ROOM - clueNeed) / rows);
-  if (fit >= COMFORT) return fit;
-  return Math.max(MIN_CELL, wide);
+  for (const size of [base, base - 1]) {
+    const clueNeed = cluesHeight(words, size) + 18 + 8;
+    if (rows * wide + clueNeed <= PAGE_ROOM) return { cell: Math.max(MIN_CELL, wide), size };
+    const fit = Math.floor((PAGE_ROOM - clueNeed) / rows);
+    if (fit >= COMFORT) return { cell: fit, size };
+  }
+  return { cell: Math.max(MIN_CELL, wide), size: base }; // big squares, the clues go on to the next page
 };
+const cellSize = (rows, cols, words) => pageLayout(rows, cols, words).cell;
 
 const Grid = ({ grid, numbers, cell, solved }) =>
   e(
@@ -148,8 +154,8 @@ const CWPage = ({ puzzle, solved }) => {
   const across = words.filter((w) => w.direction === "across").sort((a, b) => a.number - b.number);
   const down = words.filter((w) => w.direction === "down").sort((a, b) => a.number - b.number);
   const numbers = new Map(words.map((w) => [`${w.row},${w.col}`, w.number]));
-  const cell = rows && cols ? cellSize(rows, cols, words) : MAX_CELL; // the same on both pages
-  const size = clueFont(words.length);
+  // the same square and clue sizes on both pages
+  const { cell, size } = rows && cols ? pageLayout(rows, cols, words) : { cell: MAX_CELL, size: clueFont(words.length) };
   const today = new Date().toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric" });
   return e(
     Page,
@@ -186,4 +192,4 @@ const CrosswordPDFDocument = ({ puzzle, part = "both" }) => {
   );
 };
 
-module.exports = { CrosswordPDFDocument, cellSize, clueLines };
+module.exports = { CrosswordPDFDocument, cellSize, pageLayout, clueLines };
