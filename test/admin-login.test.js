@@ -122,7 +122,7 @@ const ADMIN_ONLY = [
 ];
 const PUBLIC = [
   ["formRoutes", "get", "/get-all"], ["imageQuizRoutes", "get", "/get-all-image-quizzes"], ["imageMusicQuizRoutes", "get", "/get-all-image-music-shows"],
-  ["audioQuizRoutes", "get", "/get-all-audio-quizzes"], ["crosswordRoutes", "get", "/all"], ["crosswordRoutes", "get", "/pdf/:id"],
+  ["audioQuizRoutes", "get", "/get-all-audio-quizzes"], ["crosswordRoutes", "get", "/all"], ["crosswordRoutes", "get", "/pdf/:id"], ["crosswordRoutes", "get", "/play/:id"], // Kryssord player (30 Dec 2026)
   ["visibilityRoutes", "get", "/:type/:id"], ["accessTierRoutes", "get", "/:type/:id"], ["adminRoutes", "post", "/login"],
   ["plainQuizRoutes", "get", "/get-all-plain-quizzes"],
 ];

@@ -1,264 +1,165 @@
-// Server-side port of the generator app's
-// src/components/Crossword/CrosswordPDF.jsx (blank puzzle page + solution
-// page). Same layout, transpiled from the JSX; only the font loading differs.
-const path = require("path");
+// Kryssord print-out (client 28 Dec 2026: "printed for the tables", plus the answers for the
+// quizmaster). Page(s) for the players: the grid with numbers, then the clues (Vannrett /
+// Loddrett) with the word length, e.g. "Hovedstaden i Norge (4)". Then the answer key: the same
+// grid filled in, and each clue with its answer. Squares that hold no letter are left white (no
+// black squares to print), the squares are as big as the page allows (max 12 mm), and a long
+// clue list flows on to the next page. An empty clue never shows the answer.
 const React = require("react");
-const {
-  Document,
-  Page,
-  View,
-  Text,
-  StyleSheet,
-  Font,
-} = require("@react-pdf/renderer");
+const { Document, Page, View, Text, StyleSheet } = require("@react-pdf/renderer");
+require("./registerFonts");
+const { trimGrid } = require("../utils/crossword");
 
 const e = React.createElement;
 
-// Same AGENCYB TTF the generator registers for the title.
-Font.register({
-  family: "AgencyFBBold",
-  src: path.join(__dirname, "fonts", "AGENCYB.TTF"),
-});
-
-const MARGIN = 32;
 const PAGE_W = 595;
 const PAGE_H = 842;
+const MARGIN = 36;
 const USABLE_W = PAGE_W - MARGIN * 2;
-const CELL = Math.floor(USABLE_W / 15);
-const GRID_W = CELL * 15;
-const STOPPER = "#808080";
-const RED = "#cc0000";
+const MAX_CELL = 34; // 12 mm
+const MIN_CELL = 16;
+const LINE = "#222";
+
 const s = StyleSheet.create({
-  page: {
-    paddingTop: MARGIN,
-    paddingBottom: MARGIN + 20,
-    paddingLeft: MARGIN,
-    paddingRight: MARGIN,
-    backgroundColor: "#fff",
-    fontFamily: "Helvetica"
-  },
-  // ── Header ────────────────────────────────────────────────────────────────
-  header: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    marginBottom: 4,
-    width: GRID_W
-  },
-  title: {
-    fontFamily: "AgencyFBBold",
-    // Agency FB — Per Olav's requirement
-    fontSize: 28,
-    color: "#000",
-    flex: 1,
-    letterSpacing: 0.3
-  },
-  metaGroup: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    paddingBottom: 3,
-    gap: 12
-  },
-  metaLabel: {
-    fontSize: 11,
-    fontFamily: "Helvetica",
-    color: "#000"
-  },
-  metaLine: {
-    width: 70,
-    borderBottomWidth: 0.75,
-    borderBottomColor: "#000",
-    marginLeft: 4,
-    height: 11
-  },
-  // ── Grid ─────────────────────────────────────────────────────────────────
-  grid: {
-    width: GRID_W,
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderColor: "#aaa",
-    marginBottom: 16
-  },
+  page: { paddingTop: MARGIN, paddingBottom: MARGIN + 18, paddingHorizontal: MARGIN, fontFamily: "Arial", color: "#000" },
+  header: { flexDirection: "row", alignItems: "flex-end", marginBottom: 14 },
+  kind: { fontFamily: "AgencyFB", fontSize: 14, color: "#666" },
+  title: { fontFamily: "AgencyFB", fontWeight: "bold", fontSize: 28, lineHeight: 1.05 },
+  meta: { flexDirection: "row", alignItems: "flex-end", marginLeft: 12, paddingBottom: 4 },
+  metaLabel: { fontSize: 11 },
+  metaLine: { width: 80, borderBottomWidth: 0.75, borderBottomColor: "#000", marginLeft: 4, marginRight: 12, height: 11 },
+  badge: { fontFamily: "AgencyFB", fontWeight: "bold", fontSize: 16, color: "#fff", backgroundColor: "#000", paddingHorizontal: 8, paddingTop: 2, marginLeft: 10, marginBottom: 4 },
+  gridWrap: { alignItems: "center", marginBottom: 18 },
   row: { flexDirection: "row" },
-  cellBlack: {
-    width: CELL,
-    height: CELL,
-    backgroundColor: STOPPER,
-    borderRightWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: "#aaa"
-  },
-  cellWhite: {
-    width: CELL,
-    height: CELL,
-    backgroundColor: "#fff",
-    borderRightWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: "#aaa",
-    position: "relative"
-  },
-  cellNum: {
-    position: "absolute",
-    top: 2,
-    left: 2,
-    fontSize: 6,
-    fontFamily: "Helvetica-Bold",
-    color: "#000",
-    lineHeight: 1
-  },
-  cellLetter: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    textAlign: "center",
-    fontSize: 13,
-    fontFamily: "Helvetica-Bold",
-    color: "#000",
-    paddingTop: CELL / 2 - 8
-  },
-  // ── Clues ─────────────────────────────────────────────────────────────────
-  clueRow: {
-    flexDirection: "row",
-    width: GRID_W,
-    gap: 28
-  },
+  clues: { flexDirection: "row" },
   clueCol: { flex: 1 },
-  clueHeading: {
-    fontSize: 11,
-    fontFamily: "Helvetica-Bold",
-    color: "#000",
-    marginBottom: 5
-  },
-  clueItem: {
-    flexDirection: "row",
-    marginBottom: 3.5,
-    alignItems: "flex-start"
-  },
-  clueNum: {
-    width: 22,
-    textAlign: "right",
-    fontSize: 9,
-    fontFamily: "Helvetica-Bold",
-    color: RED,
-    marginRight: 4,
-    flexShrink: 0
-  },
-  clueText: {
-    fontSize: 9,
-    color: "#000",
-    flex: 1,
-    lineHeight: 1.4
-  },
-  // ── Footer ────────────────────────────────────────────────────────────────
-  footer: {
-    position: "absolute",
-    bottom: 16,
-    left: MARGIN,
-    right: MARGIN,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    borderTopWidth: 0.5,
-    borderTopColor: "#ccc",
-    paddingTop: 4
-  },
-  footerText: { fontSize: 7, color: "#aaa" },
-  badge: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    backgroundColor: "#000",
-    color: "#fff",
-    fontSize: 7,
-    fontFamily: "Helvetica-Bold",
-    padding: "2 5"
-  }
+  clueHead: { fontFamily: "AgencyFB", fontWeight: "bold", fontSize: 18, marginBottom: 4, borderBottomWidth: 1, borderBottomColor: "#000", paddingBottom: 1 },
+  clueItem: { flexDirection: "row", marginBottom: 3 },
+  clueNum: { fontWeight: "bold", textAlign: "right", marginRight: 5 },
+  clueText: { flex: 1, lineHeight: 1.3 },
+  noClue: { color: "#888", fontStyle: "italic" },
+  answer: { fontWeight: "bold", marginLeft: 6, flexShrink: 0 },
+  footer: { position: "absolute", bottom: 18, left: MARGIN, right: MARGIN, flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.5, borderTopColor: "#bbb", paddingTop: 4 },
+  footerText: { fontSize: 8, color: "#888" },
 });
-function buildNumberMap(placedWords) {
-  const map = {};
-  (placedWords || []).forEach((pw) => {
-    const key = `${pw.row},${pw.col}`;
-    if (!map[key]) map[key] = pw.number;
-  });
-  return map;
-}
-const CWPage = ({ puzzle, showSolution }) => {
-  const {
-    grid = [],
-    placedWords = [],
-    quizName = "Kryssord",
-    gridSize = 11
-  } = puzzle;
-  const SIZE = gridSize;
-  const CELL_PT = Math.floor(USABLE_W / SIZE);
-  const GRID_W_PT = CELL_PT * SIZE;
-  const numMap = buildNumberMap(placedWords);
-  const across = [...placedWords].filter((w) => w.direction === "across").sort((a, b) => a.number - b.number);
-  const down = [...placedWords].filter((w) => w.direction === "down").sort((a, b) => a.number - b.number);
-  const today = (/* @__PURE__ */ new Date()).toLocaleDateString("nb-NO", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric"
-  });
-  return /* @__PURE__ */ e(Page, { size: "A4", style: s.page }, /* @__PURE__ */ e(View, { style: [s.header, { width: GRID_W_PT }] }, /* @__PURE__ */ e(Text, { style: s.title }, quizName), /* @__PURE__ */ e(View, { style: s.metaGroup }, /* @__PURE__ */ e(Text, { style: s.metaLabel }, "Gruppe:"), /* @__PURE__ */ e(View, { style: s.metaLine }), /* @__PURE__ */ e(Text, { style: s.metaLabel }, "Dato:"), /* @__PURE__ */ e(View, { style: s.metaLine }))), /* @__PURE__ */ e(View, { style: [s.grid, { width: GRID_W_PT }] }, Array.from({ length: SIZE }).map((_, ri) => /* @__PURE__ */ e(View, { key: ri, style: s.row }, Array.from({ length: SIZE }).map((_2, ci) => {
-    const letter = grid[ri]?.[ci];
-    const isBlack = letter === null || letter === void 0;
-    const num = numMap[`${ri},${ci}`];
-    const cellStyle = {
-      width: CELL_PT,
-      height: CELL_PT,
-      backgroundColor: isBlack ? STOPPER : "#fff",
-      borderRightWidth: 1,
-      borderBottomWidth: 1,
-      borderColor: "#aaa",
-      position: "relative"
-    };
-    if (isBlack) return /* @__PURE__ */ e(View, { key: ci, style: cellStyle });
-    return /* @__PURE__ */ e(View, { key: ci, style: cellStyle }, num ? /* @__PURE__ */ e(Text, { style: s.cellNum }, num) : null, showSolution && letter ? /* @__PURE__ */ e(
-      Text,
-      {
-        style: [s.cellLetter, { paddingTop: CELL_PT / 2 - 8 }]
-      },
-      letter
-    ) : null);
-  })))), /* @__PURE__ */ e(View, { style: [s.clueRow, { width: GRID_W_PT }] }, /* @__PURE__ */ e(View, { style: s.clueCol }, /* @__PURE__ */ e(Text, { style: s.clueHeading }, "Vannrett:"), across.map((w) => /* @__PURE__ */ e(View, { key: w.number, style: s.clueItem }, /* @__PURE__ */ e(Text, { style: s.clueNum }, w.number, "."), /* @__PURE__ */ e(Text, { style: s.clueText }, w.clue || w.word)))), /* @__PURE__ */ e(View, { style: s.clueCol }, /* @__PURE__ */ e(Text, { style: s.clueHeading }, "Loddrett:"), down.map((w) => /* @__PURE__ */ e(View, { key: w.number, style: s.clueItem }, /* @__PURE__ */ e(Text, { style: s.clueNum }, w.number, "."), /* @__PURE__ */ e(Text, { style: s.clueText }, w.clue || w.word))))), showSolution && /* @__PURE__ */ e(Text, { style: s.badge }, "FASIT"), /* @__PURE__ */ e(View, { style: s.footer, fixed: true }, /* @__PURE__ */ e(Text, { style: s.footerText }, "bestefar.no"), /* @__PURE__ */ e(Text, { style: s.footerText }, today)));
+
+const clueFont = (count) => (count <= 20 ? 12 : count <= 34 ? 11 : 10);
+
+// Square size: as wide as the page allows (max 12 mm). If the clues then do not fit under the
+// grid, shrink it (not below 8 mm) to keep everything on one page; if even that is not enough,
+// keep the big squares and let the clues continue on the next page.
+const PAGE_ROOM = PAGE_H - MARGIN * 2 - 18 - 62; // minus footer and header
+const COMFORT = 22;
+const cellSize = (rows, cols, clueCount, fontSize = clueFont(clueCount)) => {
+  const clueNeed = (Math.ceil(clueCount / 2) + 2) * (fontSize * 1.3 + 3) + 18;
+  const wide = Math.min(MAX_CELL, Math.floor(USABLE_W / cols), Math.floor((PAGE_ROOM - 40) / rows));
+  if (rows * wide + clueNeed <= PAGE_ROOM) return Math.max(MIN_CELL, wide);
+  const fit = Math.floor((PAGE_ROOM - clueNeed) / rows);
+  if (fit >= COMFORT) return fit;
+  return Math.max(MIN_CELL, wide);
 };
-const CrosswordPDFDocument = ({ puzzle }) => {
-  const doc = puzzle?.data || puzzle || {};
-  return /* @__PURE__ */ e(
-    Document,
-    {
-      title: doc.quizName || "Kryssord",
-      author: "Bestefar.no",
-      language: "no"
-    },
-    /* @__PURE__ */ e(CWPage, { puzzle: doc, showSolution: false }),
-    /* @__PURE__ */ e(CWPage, { puzzle: doc, showSolution: true })
+
+const Grid = ({ grid, numbers, cell, solved }) =>
+  e(
+    View,
+    { style: s.gridWrap },
+    e(
+      View,
+      null,
+      grid.map((line, r) =>
+        e(
+          View,
+          { key: r, style: s.row },
+          line.map((ch, c) => {
+            const box = { width: cell, height: cell };
+            if (!ch) return e(View, { key: c, style: box });
+            // letter square: outlined; neighbours share their lines (left/top only drawn if no neighbour)
+            const style = {
+              ...box,
+              borderColor: LINE,
+              borderRightWidth: 1,
+              borderBottomWidth: 1,
+              borderLeftWidth: c === 0 || !line[c - 1] ? 1 : 0,
+              borderTopWidth: r === 0 || !grid[r - 1][c] ? 1 : 0,
+              position: "relative",
+            };
+            const n = numbers.get(`${r},${c}`);
+            return e(
+              View,
+              { key: c, style },
+              n ? e(Text, { style: { position: "absolute", top: 1.5, left: 2, fontSize: Math.max(6, cell * 0.27), fontWeight: "bold" } }, String(n)) : null,
+              solved ? e(Text, { style: { position: "absolute", left: 0, right: 0, top: cell * 0.22, textAlign: "center", fontSize: cell * 0.56, fontWeight: "bold" } }, ch) : null
+            );
+          })
+        )
+      )
+    )
   );
-};
-const CrosswordPDFBlank = ({ puzzle }) => {
-  const doc = puzzle?.data || puzzle || {};
-  return /* @__PURE__ */ e(
-    Document,
-    {
-      title: doc.quizName || "Kryssord",
-      author: "Bestefar.no",
-      language: "no"
-    },
-    /* @__PURE__ */ e(CWPage, { puzzle: doc, showSolution: false })
+
+const ClueList = ({ title, words, solved, size }) =>
+  e(
+    View,
+    { style: s.clueCol },
+    e(Text, { style: s.clueHead, fixed: false }, title),
+    words.map((w) =>
+      e(
+        View,
+        { key: `${w.direction}${w.number}`, style: s.clueItem, wrap: false },
+        e(Text, { style: [s.clueNum, { fontSize: size, width: size * 2 }] }, `${w.number}.`),
+        e(
+          Text,
+          { style: [s.clueText, { fontSize: size }] },
+          w.clue ? `${w.clue} ` : e(Text, { style: s.noClue }, "(mangler ledetråd) "),
+          `(${[...w.word].length})`
+        ),
+        solved ? e(Text, { style: [s.answer, { fontSize: size }] }, w.word) : null
+      )
+    )
   );
-};
-const CrosswordPDFSolution = ({ puzzle }) => {
-  const doc = puzzle?.data || puzzle || {};
-  return /* @__PURE__ */ e(
-    Document,
-    {
-      title: (doc.quizName || "Kryssord") + " \u2014 Fasit",
-      author: "Bestefar.no",
-      language: "no"
-    },
-    /* @__PURE__ */ e(CWPage, { puzzle: doc, showSolution: true })
+
+const CWPage = ({ puzzle, solved }) => {
+  const grid = trimGrid(puzzle);
+  const rows = grid.length;
+  const cols = grid[0]?.length || 0;
+  const words = puzzle.placedWords || [];
+  const across = words.filter((w) => w.direction === "across").sort((a, b) => a.number - b.number);
+  const down = words.filter((w) => w.direction === "down").sort((a, b) => a.number - b.number);
+  const numbers = new Map(words.map((w) => [`${w.row},${w.col}`, w.number]));
+  const cell = rows && cols ? cellSize(rows, cols, words.length) : MAX_CELL;
+  const size = clueFont(words.length);
+  const today = new Date().toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return e(
+    Page,
+    { size: "A4", style: s.page },
+    e(
+      View,
+      { style: s.header },
+      e(View, { style: { flex: 1 } }, e(Text, { style: s.kind }, "Kryssord"), e(Text, { style: s.title }, puzzle.quizName || "Kryssord")),
+      solved
+        ? e(Text, { style: s.badge }, "FASIT")
+        : e(View, { style: s.meta }, e(Text, { style: s.metaLabel }, "Gruppe:"), e(View, { style: s.metaLine }), e(Text, { style: s.metaLabel }, "Dato:"), e(View, { style: [s.metaLine, { marginRight: 0 }] }))
+    ),
+    rows && cols ? e(Grid, { grid, numbers, cell, solved }) : null,
+    e(
+      View,
+      { style: s.clues },
+      e(ClueList, { title: "Vannrett", words: across, solved, size }),
+      e(View, { style: { width: 22 } }),
+      e(ClueList, { title: "Loddrett", words: down, solved, size })
+    ),
+    e(View, { style: s.footer, fixed: true }, e(Text, { style: s.footerText }, "bestefar.no"), e(Text, { style: s.footerText }, today))
   );
 };
 
-module.exports = { CrosswordPDFDocument };
+// part: "blank" (players), "solution" (answer key) or "both" (default: what the quizmaster prints).
+const CrosswordPDFDocument = ({ puzzle, part = "both" }) => {
+  const doc = puzzle?.data || puzzle || {};
+  const name = doc.quizName || "Kryssord";
+  return e(
+    Document,
+    { title: `Kryssord_${name}${part === "solution" ? "_fasit" : ""}`, author: "Bestefar.no", language: "no" },
+    part !== "solution" ? e(CWPage, { puzzle: doc, solved: false }) : null,
+    part !== "blank" ? e(CWPage, { puzzle: doc, solved: true }) : null
+  );
+};
+
+module.exports = { CrosswordPDFDocument, cellSize };

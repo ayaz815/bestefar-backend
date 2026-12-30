@@ -1,0 +1,1816 @@
+{
+ "jul": {
+  "quizName": "Julekryss",
+  "words": [
+   {
+    "word": "JUL",
+    "clue": "Høytid i desember"
+   },
+   {
+    "word": "NISSE",
+    "clue": "Kommer med gaver"
+   },
+   {
+    "word": "GAVE",
+    "clue": "Ligger under treet"
+   },
+   {
+    "word": "ADVENT",
+    "clue": "De fire søndagene før jul"
+   },
+   {
+    "word": "LYS",
+    "clue": "Tennes i adventsstaken"
+   },
+   {
+    "word": "KIRKE",
+    "clue": "Hit går mange på julaften"
+   },
+   {
+    "word": "STJERNE",
+    "clue": "Sitter på toppen av treet"
+   },
+   {
+    "word": "SNØ",
+    "clue": "Hvit jul"
+   },
+   {
+    "word": "PEPPERKAKE",
+    "clue": "Bakes til jul, gjerne som hus"
+   },
+   {
+    "word": "JULETRE",
+    "clue": "Pyntes i stua"
+   },
+   {
+    "word": "RIBBE",
+    "clue": "Middag på julaften"
+   },
+   {
+    "word": "KRYBBE",
+    "clue": "Jesusbarnet lå i en"
+   },
+   {
+    "word": "ENGEL",
+    "clue": "Budbærer fra himmelen"
+   },
+   {
+    "word": "SANG",
+    "clue": "Synges rundt treet"
+   },
+   {
+    "word": "BJELLE",
+    "clue": "Ringer på sleden"
+   },
+   {
+    "word": "GRØT",
+    "clue": "Nissen vil ha smør på"
+   }
+  ],
+  "grid": [
+   [
+    null,
+    null,
+    null,
+    null,
+    "K",
+    "R",
+    "Y",
+    "B",
+    "B",
+    "E",
+    null,
+    "K"
+   ],
+   [
+    null,
+    null,
+    "L",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "N",
+    null,
+    "I"
+   ],
+   [
+    "S",
+    null,
+    "Y",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "G",
+    null,
+    "R"
+   ],
+   [
+    "N",
+    "I",
+    "S",
+    "S",
+    "E",
+    null,
+    null,
+    null,
+    null,
+    "E",
+    null,
+    "K"
+   ],
+   [
+    "Ø",
+    null,
+    null,
+    "T",
+    null,
+    null,
+    "B",
+    "J",
+    "E",
+    "L",
+    "L",
+    "E"
+   ],
+   [
+    null,
+    "S",
+    null,
+    "J",
+    "U",
+    "L",
+    null,
+    "U",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "G",
+    "A",
+    "V",
+    "E",
+    null,
+    null,
+    null,
+    "L",
+    null,
+    null,
+    null,
+    "A"
+   ],
+   [
+    null,
+    "N",
+    null,
+    "R",
+    "I",
+    "B",
+    "B",
+    "E",
+    null,
+    null,
+    null,
+    "D"
+   ],
+   [
+    null,
+    "G",
+    null,
+    "N",
+    null,
+    null,
+    null,
+    "T",
+    null,
+    null,
+    null,
+    "V"
+   ],
+   [
+    null,
+    null,
+    "P",
+    "E",
+    "P",
+    "P",
+    "E",
+    "R",
+    "K",
+    "A",
+    "K",
+    "E"
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "E",
+    null,
+    null,
+    null,
+    "N"
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "G",
+    "R",
+    "Ø",
+    "T"
+   ]
+  ],
+  "rows": 12,
+  "cols": 12,
+  "gridSize": 12,
+  "placedWords": [
+   {
+    "word": "KRYBBE",
+    "clue": "Jesusbarnet lå i en",
+    "row": 0,
+    "col": 4,
+    "direction": "across",
+    "number": 1
+   },
+   {
+    "word": "ENGEL",
+    "clue": "Budbærer fra himmelen",
+    "row": 0,
+    "col": 9,
+    "direction": "down",
+    "number": 2
+   },
+   {
+    "word": "KIRKE",
+    "clue": "Hit går mange på julaften",
+    "row": 0,
+    "col": 11,
+    "direction": "down",
+    "number": 3
+   },
+   {
+    "word": "LYS",
+    "clue": "Tennes i adventsstaken",
+    "row": 1,
+    "col": 2,
+    "direction": "down",
+    "number": 4
+   },
+   {
+    "word": "SNØ",
+    "clue": "Hvit jul",
+    "row": 2,
+    "col": 0,
+    "direction": "down",
+    "number": 5
+   },
+   {
+    "word": "NISSE",
+    "clue": "Kommer med gaver",
+    "row": 3,
+    "col": 0,
+    "direction": "across",
+    "number": 6
+   },
+   {
+    "word": "STJERNE",
+    "clue": "Sitter på toppen av treet",
+    "row": 3,
+    "col": 3,
+    "direction": "down",
+    "number": 7
+   },
+   {
+    "word": "BJELLE",
+    "clue": "Ringer på sleden",
+    "row": 4,
+    "col": 6,
+    "direction": "across",
+    "number": 8
+   },
+   {
+    "word": "JULETRE",
+    "clue": "Pyntes i stua",
+    "row": 4,
+    "col": 7,
+    "direction": "down",
+    "number": 9
+   },
+   {
+    "word": "SANG",
+    "clue": "Synges rundt treet",
+    "row": 5,
+    "col": 1,
+    "direction": "down",
+    "number": 10
+   },
+   {
+    "word": "JUL",
+    "clue": "Høytid i desember",
+    "row": 5,
+    "col": 3,
+    "direction": "across",
+    "number": 11
+   },
+   {
+    "word": "GAVE",
+    "clue": "Ligger under treet",
+    "row": 6,
+    "col": 0,
+    "direction": "across",
+    "number": 12
+   },
+   {
+    "word": "ADVENT",
+    "clue": "De fire søndagene før jul",
+    "row": 6,
+    "col": 11,
+    "direction": "down",
+    "number": 13
+   },
+   {
+    "word": "RIBBE",
+    "clue": "Middag på julaften",
+    "row": 7,
+    "col": 3,
+    "direction": "across",
+    "number": 14
+   },
+   {
+    "word": "PEPPERKAKE",
+    "clue": "Bakes til jul, gjerne som hus",
+    "row": 9,
+    "col": 2,
+    "direction": "across",
+    "number": 15
+   },
+   {
+    "word": "GRØT",
+    "clue": "Nissen vil ha smør på",
+    "row": 11,
+    "col": 8,
+    "direction": "across",
+    "number": 16
+   }
+  ],
+  "totalWords": 16
+ },
+ "big": {
+  "quizName": "Stort kryssord",
+  "words": [
+   {
+    "word": "HAV",
+    "clue": "Ledetråd for hav"
+   },
+   {
+    "word": "SPOVE",
+    "clue": "Ledetråd for spove"
+   },
+   {
+    "word": "BUSS",
+    "clue": "Ledetråd for buss"
+   },
+   {
+    "word": "VEI",
+    "clue": ""
+   },
+   {
+    "word": "SVART",
+    "clue": "Ledetråd for svart"
+   },
+   {
+    "word": "FLATBRØD",
+    "clue": "Ledetråd for flatbrød"
+   },
+   {
+    "word": "BRINGEBÆR",
+    "clue": "Ledetråd for bringebær"
+   },
+   {
+    "word": "FISK",
+    "clue": "Ledetråd for fisk"
+   },
+   {
+    "word": "SVØMMING",
+    "clue": "Ledetråd for svømming"
+   },
+   {
+    "word": "SPANIA",
+    "clue": "Ledetråd for spania"
+   },
+   {
+    "word": "STORM",
+    "clue": "Ledetråd for storm"
+   },
+   {
+    "word": "PIANO",
+    "clue": "Ledetråd for piano"
+   },
+   {
+    "word": "SOL",
+    "clue": "Ledetråd for sol"
+   },
+   {
+    "word": "ARENDAL",
+    "clue": "Ledetråd for arendal"
+   },
+   {
+    "word": "GJØVIK",
+    "clue": "Ledetråd for gjøvik"
+   },
+   {
+    "word": "ODDE",
+    "clue": "Ledetråd for odde"
+   },
+   {
+    "word": "PEPPERKAKE",
+    "clue": "Ledetråd for pepperkake"
+   },
+   {
+    "word": "LOFT",
+    "clue": "Ledetråd for loft"
+   },
+   {
+    "word": "BERGEN",
+    "clue": "Ledetråd for bergen"
+   },
+   {
+    "word": "PENN",
+    "clue": "Ledetråd for penn"
+   },
+   {
+    "word": "DANMARK",
+    "clue": "Ledetråd for danmark"
+   },
+   {
+    "word": "SYKEPLEIER",
+    "clue": "Ledetråd for sykepleier"
+   },
+   {
+    "word": "MORGEN",
+    "clue": "Ledetråd for morgen"
+   },
+   {
+    "word": "POTET",
+    "clue": "Ledetråd for potet"
+   },
+   {
+    "word": "NATT",
+    "clue": "Ledetråd for natt"
+   },
+   {
+    "word": "TRIKK",
+    "clue": "Ledetråd for trikk"
+   },
+   {
+    "word": "TUNNEL",
+    "clue": "Ledetråd for tunnel"
+   },
+   {
+    "word": "ORGEL",
+    "clue": "Ledetråd for orgel"
+   },
+   {
+    "word": "ERTER",
+    "clue": "Ledetråd for erter"
+   },
+   {
+    "word": "ELG",
+    "clue": "Ledetråd for elg"
+   },
+   {
+    "word": "DAG",
+    "clue": "Ledetråd for dag"
+   },
+   {
+    "word": "LANDSBY",
+    "clue": "Ledetråd for landsby"
+   },
+   {
+    "word": "SANDEFJORD",
+    "clue": "Ledetråd for sandefjord"
+   },
+   {
+    "word": "UKE",
+    "clue": "Ledetråd for uke"
+   },
+   {
+    "word": "KIOSK",
+    "clue": "Ledetråd for kiosk"
+   },
+   {
+    "word": "INNSJØ",
+    "clue": "Ledetråd for innsjø"
+   },
+   {
+    "word": "ROSA",
+    "clue": "Ledetråd for rosa"
+   },
+   {
+    "word": "EIK",
+    "clue": "Ledetråd for eik"
+   },
+   {
+    "word": "FJORD",
+    "clue": "Ledetråd for fjord"
+   },
+   {
+    "word": "SANG",
+    "clue": "Ledetråd for sang"
+   },
+   {
+    "word": "KONGSBERG",
+    "clue": "Ledetråd for kongsberg"
+   },
+   {
+    "word": "SALT",
+    "clue": "Ledetråd for salt"
+   },
+   {
+    "word": "SLALÅM",
+    "clue": "Ledetråd for slalåm"
+   },
+   {
+    "word": "ORANSJE",
+    "clue": "Ledetråd for oransje"
+   },
+   {
+    "word": "ØYE",
+    "clue": "Ledetråd for øye"
+   },
+   {
+    "word": "PAPIR",
+    "clue": "Ledetråd for papir"
+   },
+   {
+    "word": "ØY",
+    "clue": "Ledetråd for øy"
+   },
+   {
+    "word": "SVERIGE",
+    "clue": "Ledetråd for sverige"
+   },
+   {
+    "word": "MARKED",
+    "clue": "Ledetråd for marked"
+   },
+   {
+    "word": "FINLAND",
+    "clue": "Ledetråd for finland"
+   }
+  ],
+  "grid": [
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "P",
+    null,
+    "S",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "S",
+    "P",
+    "A",
+    "N",
+    "I",
+    "A",
+    null,
+    "V",
+    null,
+    "M",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "P",
+    "I",
+    "A",
+    "N",
+    "O",
+    null,
+    null,
+    "S",
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    "B",
+    "U",
+    "S",
+    "S",
+    null,
+    null,
+    "I",
+    null,
+    "R",
+    null,
+    "R",
+    null,
+    null,
+    "P",
+    null,
+    null,
+    "V",
+    "E",
+    "I"
+   ],
+   [
+    null,
+    null,
+    null,
+    "A",
+    null,
+    null,
+    "L",
+    null,
+    null,
+    null,
+    "R",
+    null,
+    "T",
+    null,
+    "G",
+    null,
+    "S",
+    "O",
+    "L",
+    null,
+    null,
+    "R",
+    null
+   ],
+   [
+    null,
+    "U",
+    null,
+    "R",
+    "O",
+    "S",
+    "A",
+    null,
+    "S",
+    null,
+    null,
+    "K",
+    null,
+    null,
+    "E",
+    null,
+    null,
+    "V",
+    null,
+    "N",
+    "A",
+    "T",
+    "T"
+   ],
+   [
+    null,
+    "K",
+    null,
+    "E",
+    null,
+    null,
+    "L",
+    null,
+    "V",
+    null,
+    null,
+    "O",
+    "R",
+    "A",
+    "N",
+    "S",
+    "J",
+    "E",
+    null,
+    null,
+    null,
+    "E",
+    null
+   ],
+   [
+    "P",
+    "E",
+    "N",
+    "N",
+    null,
+    null,
+    "Å",
+    null,
+    "E",
+    null,
+    null,
+    "N",
+    null,
+    null,
+    null,
+    "A",
+    null,
+    null,
+    "F",
+    "J",
+    "O",
+    "R",
+    "D"
+   ],
+   [
+    null,
+    null,
+    null,
+    "D",
+    "A",
+    "N",
+    "M",
+    "A",
+    "R",
+    "K",
+    null,
+    "G",
+    null,
+    "T",
+    "U",
+    "N",
+    "N",
+    "E",
+    "L",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    "A",
+    null,
+    null,
+    null,
+    null,
+    "I",
+    null,
+    null,
+    "S",
+    null,
+    null,
+    null,
+    "G",
+    null,
+    null,
+    "A",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    "L",
+    null,
+    null,
+    "Ø",
+    null,
+    "G",
+    null,
+    null,
+    "B",
+    null,
+    null,
+    "B",
+    null,
+    "P",
+    "O",
+    "T",
+    "E",
+    "T",
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    "S",
+    "Y",
+    "K",
+    "E",
+    "P",
+    "L",
+    "E",
+    "I",
+    "E",
+    "R",
+    null,
+    null,
+    null,
+    "B",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "R",
+    null,
+    null,
+    "I",
+    null,
+    null,
+    null,
+    "R",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    "S",
+    "V",
+    "Ø",
+    "M",
+    "M",
+    "I",
+    "N",
+    "G",
+    null,
+    "I",
+    "N",
+    "N",
+    "S",
+    "J",
+    "Ø",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    "F",
+    null,
+    null,
+    null,
+    null,
+    "Y",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "G",
+    null,
+    "T",
+    null,
+    "D",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    "I",
+    null,
+    null,
+    null,
+    "P",
+    "E",
+    "P",
+    "P",
+    "E",
+    "R",
+    "K",
+    "A",
+    "K",
+    "E",
+    null,
+    "O",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    "S",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "B",
+    "E",
+    "R",
+    "G",
+    "E",
+    "N",
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    "K",
+    "I",
+    "O",
+    "S",
+    "K",
+    null,
+    "M",
+    null,
+    null,
+    null,
+    null,
+    "G",
+    null,
+    "Æ",
+    null,
+    "M",
+    null,
+    "I",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "L",
+    null,
+    null,
+    null,
+    "A",
+    null,
+    "S",
+    "A",
+    "N",
+    "D",
+    "E",
+    "F",
+    "J",
+    "O",
+    "R",
+    "D",
+    null,
+    null,
+    "K",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "O",
+    "R",
+    "G",
+    "E",
+    "L",
+    null,
+    null,
+    "R",
+    null,
+    null,
+    "L",
+    null,
+    "Ø",
+    null,
+    null,
+    null,
+    null,
+    "O",
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "F",
+    null,
+    null,
+    null,
+    "T",
+    "R",
+    "I",
+    "K",
+    "K",
+    null,
+    "G",
+    null,
+    "V",
+    null,
+    null,
+    "H",
+    null,
+    "D",
+    "A",
+    "G",
+    null,
+    null,
+    null
+   ],
+   [
+    "T",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "E",
+    null,
+    null,
+    null,
+    "F",
+    "I",
+    "N",
+    "L",
+    "A",
+    "N",
+    "D",
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    "L",
+    "A",
+    "N",
+    "D",
+    "S",
+    "B",
+    "Y",
+    null,
+    "K",
+    null,
+    null,
+    "V",
+    null,
+    "E",
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  ],
+  "rows": 23,
+  "cols": 23,
+  "gridSize": 23,
+  "placedWords": [
+   {
+    "word": "PAPIR",
+    "clue": "Ledetråd for papir",
+    "row": 0,
+    "col": 10,
+    "direction": "down",
+    "number": 1
+   },
+   {
+    "word": "SVART",
+    "clue": "Ledetråd for svart",
+    "row": 0,
+    "col": 12,
+    "direction": "down",
+    "number": 2
+   },
+   {
+    "word": "SPANIA",
+    "clue": "Ledetråd for spania",
+    "row": 1,
+    "col": 5,
+    "direction": "across",
+    "number": 3
+   },
+   {
+    "word": "MORGEN",
+    "clue": "Ledetråd for morgen",
+    "row": 1,
+    "col": 14,
+    "direction": "down",
+    "number": 4
+   },
+   {
+    "word": "PIANO",
+    "clue": "Ledetråd for piano",
+    "row": 2,
+    "col": 10,
+    "direction": "across",
+    "number": 5
+   },
+   {
+    "word": "SPOVE",
+    "clue": "Ledetråd for spove",
+    "row": 2,
+    "col": 17,
+    "direction": "down",
+    "number": 6
+   },
+   {
+    "word": "BUSS",
+    "clue": "Ledetråd for buss",
+    "row": 3,
+    "col": 4,
+    "direction": "across",
+    "number": 7
+   },
+   {
+    "word": "SLALÅM",
+    "clue": "Ledetråd for slalåm",
+    "row": 3,
+    "col": 6,
+    "direction": "down",
+    "number": 8
+   },
+   {
+    "word": "VEI",
+    "clue": "",
+    "row": 3,
+    "col": 20,
+    "direction": "across",
+    "number": 9
+   },
+   {
+    "word": "ERTER",
+    "clue": "Ledetråd for erter",
+    "row": 3,
+    "col": 21,
+    "direction": "down",
+    "number": 10
+   },
+   {
+    "word": "ARENDAL",
+    "clue": "Ledetråd for arendal",
+    "row": 4,
+    "col": 3,
+    "direction": "down",
+    "number": 11
+   },
+   {
+    "word": "SOL",
+    "clue": "Ledetråd for sol",
+    "row": 4,
+    "col": 16,
+    "direction": "across",
+    "number": 12
+   },
+   {
+    "word": "UKE",
+    "clue": "Ledetråd for uke",
+    "row": 5,
+    "col": 1,
+    "direction": "down",
+    "number": 13
+   },
+   {
+    "word": "ROSA",
+    "clue": "Ledetråd for rosa",
+    "row": 5,
+    "col": 3,
+    "direction": "across",
+    "number": 14
+   },
+   {
+    "word": "SVERIGE",
+    "clue": "Ledetråd for sverige",
+    "row": 5,
+    "col": 8,
+    "direction": "down",
+    "number": 15
+   },
+   {
+    "word": "KONGSBERG",
+    "clue": "Ledetråd for kongsberg",
+    "row": 5,
+    "col": 11,
+    "direction": "down",
+    "number": 16
+   },
+   {
+    "word": "NATT",
+    "clue": "Ledetråd for natt",
+    "row": 5,
+    "col": 19,
+    "direction": "across",
+    "number": 17
+   },
+   {
+    "word": "ORANSJE",
+    "clue": "Ledetråd for oransje",
+    "row": 6,
+    "col": 11,
+    "direction": "across",
+    "number": 18
+   },
+   {
+    "word": "SANG",
+    "clue": "Ledetråd for sang",
+    "row": 6,
+    "col": 15,
+    "direction": "down",
+    "number": 19
+   },
+   {
+    "word": "PENN",
+    "clue": "Ledetråd for penn",
+    "row": 7,
+    "col": 0,
+    "direction": "across",
+    "number": 20
+   },
+   {
+    "word": "FJORD",
+    "clue": "Ledetråd for fjord",
+    "row": 7,
+    "col": 18,
+    "direction": "across",
+    "number": 21
+   },
+   {
+    "word": "FLATBRØD",
+    "clue": "Ledetråd for flatbrød",
+    "row": 7,
+    "col": 18,
+    "direction": "down",
+    "number": 21
+   },
+   {
+    "word": "DANMARK",
+    "clue": "Ledetråd for danmark",
+    "row": 8,
+    "col": 3,
+    "direction": "across",
+    "number": 22
+   },
+   {
+    "word": "TUNNEL",
+    "clue": "Ledetråd for tunnel",
+    "row": 8,
+    "col": 13,
+    "direction": "across",
+    "number": 23
+   },
+   {
+    "word": "ØY",
+    "clue": "Ledetråd for øy",
+    "row": 10,
+    "col": 6,
+    "direction": "down",
+    "number": 24
+   },
+   {
+    "word": "BRINGEBÆR",
+    "clue": "Ledetråd for bringebær",
+    "row": 10,
+    "col": 14,
+    "direction": "down",
+    "number": 25
+   },
+   {
+    "word": "POTET",
+    "clue": "Ledetråd for potet",
+    "row": 10,
+    "col": 16,
+    "direction": "across",
+    "number": 26
+   },
+   {
+    "word": "SYKEPLEIER",
+    "clue": "Ledetråd for sykepleier",
+    "row": 11,
+    "col": 5,
+    "direction": "across",
+    "number": 27
+   },
+   {
+    "word": "SVØMMING",
+    "clue": "Ledetråd for svømming",
+    "row": 13,
+    "col": 4,
+    "direction": "across",
+    "number": 28
+   },
+   {
+    "word": "ØYE",
+    "clue": "Ledetråd for øye",
+    "row": 13,
+    "col": 6,
+    "direction": "down",
+    "number": 29
+   },
+   {
+    "word": "INNSJØ",
+    "clue": "Ledetråd for innsjø",
+    "row": 13,
+    "col": 13,
+    "direction": "across",
+    "number": 30
+   },
+   {
+    "word": "STORM",
+    "clue": "Ledetråd for storm",
+    "row": 13,
+    "col": 16,
+    "direction": "down",
+    "number": 31
+   },
+   {
+    "word": "FISK",
+    "clue": "Ledetråd for fisk",
+    "row": 14,
+    "col": 1,
+    "direction": "down",
+    "number": 32
+   },
+   {
+    "word": "PEPPERKAKE",
+    "clue": "Ledetråd for pepperkake",
+    "row": 15,
+    "col": 5,
+    "direction": "across",
+    "number": 33
+   },
+   {
+    "word": "BERGEN",
+    "clue": "Ledetråd for bergen",
+    "row": 16,
+    "col": 14,
+    "direction": "across",
+    "number": 34
+   },
+   {
+    "word": "EIK",
+    "clue": "Ledetråd for eik",
+    "row": 16,
+    "col": 18,
+    "direction": "down",
+    "number": 35
+   },
+   {
+    "word": "KIOSK",
+    "clue": "Ledetråd for kiosk",
+    "row": 17,
+    "col": 1,
+    "direction": "across",
+    "number": 36
+   },
+   {
+    "word": "SALT",
+    "clue": "Ledetråd for salt",
+    "row": 17,
+    "col": 4,
+    "direction": "down",
+    "number": 37
+   },
+   {
+    "word": "MARKED",
+    "clue": "Ledetråd for marked",
+    "row": 17,
+    "col": 7,
+    "direction": "down",
+    "number": 38
+   },
+   {
+    "word": "GJØVIK",
+    "clue": "Ledetråd for gjøvik",
+    "row": 17,
+    "col": 12,
+    "direction": "down",
+    "number": 39
+   },
+   {
+    "word": "LOFT",
+    "clue": "Ledetråd for loft",
+    "row": 18,
+    "col": 0,
+    "direction": "down",
+    "number": 40
+   },
+   {
+    "word": "SANDEFJORD",
+    "clue": "Ledetråd for sandefjord",
+    "row": 18,
+    "col": 6,
+    "direction": "across",
+    "number": 41
+   },
+   {
+    "word": "ELG",
+    "clue": "Ledetråd for elg",
+    "row": 18,
+    "col": 10,
+    "direction": "down",
+    "number": 42
+   },
+   {
+    "word": "ORGEL",
+    "clue": "Ledetråd for orgel",
+    "row": 19,
+    "col": 0,
+    "direction": "across",
+    "number": 43
+   },
+   {
+    "word": "ODDE",
+    "clue": "Ledetråd for odde",
+    "row": 19,
+    "col": 17,
+    "direction": "down",
+    "number": 44
+   },
+   {
+    "word": "TRIKK",
+    "clue": "Ledetråd for trikk",
+    "row": 20,
+    "col": 4,
+    "direction": "across",
+    "number": 45
+   },
+   {
+    "word": "HAV",
+    "clue": "Ledetråd for hav",
+    "row": 20,
+    "col": 15,
+    "direction": "down",
+    "number": 46
+   },
+   {
+    "word": "DAG",
+    "clue": "Ledetråd for dag",
+    "row": 20,
+    "col": 17,
+    "direction": "across",
+    "number": 47
+   },
+   {
+    "word": "FINLAND",
+    "clue": "Ledetråd for finland",
+    "row": 21,
+    "col": 11,
+    "direction": "across",
+    "number": 48
+   },
+   {
+    "word": "LANDSBY",
+    "clue": "Ledetråd for landsby",
+    "row": 22,
+    "col": 4,
+    "direction": "across",
+    "number": 49
+   }
+  ],
+  "totalWords": 50
+ },
+ "aeoa": {
+  "quizName": "Æ Ø Å",
+  "words": [
+   {
+    "word": "BLÅBÆR",
+    "clue": ""
+   },
+   {
+    "word": "ÆRFUGL",
+    "clue": ""
+   },
+   {
+    "word": "SKJÆRE",
+    "clue": ""
+   },
+   {
+    "word": "ØRN",
+    "clue": ""
+   },
+   {
+    "word": "BJØRN",
+    "clue": ""
+   },
+   {
+    "word": "ÅLESUND",
+    "clue": ""
+   },
+   {
+    "word": "TROMSØ",
+    "clue": ""
+   },
+   {
+    "word": "BÅT",
+    "clue": ""
+   },
+   {
+    "word": "GÅS",
+    "clue": ""
+   },
+   {
+    "word": "KJØKKEN",
+    "clue": ""
+   }
+  ],
+  "grid": [
+   [
+    null,
+    null,
+    null,
+    null,
+    "T",
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    "B",
+    "J",
+    "Ø",
+    "R",
+    "N",
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    null,
+    "L",
+    null,
+    null,
+    "O",
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   [
+    "B",
+    "Å",
+    "T",
+    null,
+    "M",
+    null,
+    "K",
+    null,
+    "Æ",
+    null
+   ],
+   [
+    null,
+    "B",
+    null,
+    null,
+    "S",
+    "K",
+    "J",
+    "Æ",
+    "R",
+    "E"
+   ],
+   [
+    null,
+    "Æ",
+    null,
+    null,
+    "Ø",
+    null,
+    "Ø",
+    null,
+    "F",
+    null
+   ],
+   [
+    "Ø",
+    "R",
+    "N",
+    null,
+    null,
+    null,
+    "K",
+    null,
+    "U",
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    "G",
+    null,
+    "K",
+    null,
+    "G",
+    null
+   ],
+   [
+    null,
+    null,
+    null,
+    null,
+    "Å",
+    null,
+    "E",
+    null,
+    "L",
+    null
+   ],
+   [
+    null,
+    "Å",
+    "L",
+    "E",
+    "S",
+    "U",
+    "N",
+    "D",
+    null,
+    null
+   ]
+  ],
+  "rows": 10,
+  "cols": 10,
+  "gridSize": 10,
+  "placedWords": [
+   {
+    "word": "TROMSØ",
+    "clue": "",
+    "row": 0,
+    "col": 4,
+    "direction": "down",
+    "number": 1
+   },
+   {
+    "word": "BJØRN",
+    "clue": "",
+    "row": 1,
+    "col": 1,
+    "direction": "across",
+    "number": 2
+   },
+   {
+    "word": "BLÅBÆR",
+    "clue": "",
+    "row": 1,
+    "col": 1,
+    "direction": "down",
+    "number": 2
+   },
+   {
+    "word": "BÅT",
+    "clue": "",
+    "row": 3,
+    "col": 0,
+    "direction": "across",
+    "number": 3
+   },
+   {
+    "word": "KJØKKEN",
+    "clue": "",
+    "row": 3,
+    "col": 6,
+    "direction": "down",
+    "number": 4
+   },
+   {
+    "word": "ÆRFUGL",
+    "clue": "",
+    "row": 3,
+    "col": 8,
+    "direction": "down",
+    "number": 5
+   },
+   {
+    "word": "SKJÆRE",
+    "clue": "",
+    "row": 4,
+    "col": 4,
+    "direction": "across",
+    "number": 6
+   },
+   {
+    "word": "ØRN",
+    "clue": "",
+    "row": 6,
+    "col": 0,
+    "direction": "across",
+    "number": 7
+   },
+   {
+    "word": "GÅS",
+    "clue": "",
+    "row": 7,
+    "col": 4,
+    "direction": "down",
+    "number": 8
+   },
+   {
+    "word": "ÅLESUND",
+    "clue": "",
+    "row": 9,
+    "col": 1,
+    "direction": "across",
+    "number": 9
+   }
+  ],
+  "totalWords": 10
+ }
+}

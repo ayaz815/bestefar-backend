@@ -1,5 +1,6 @@
 const path = require("path");
 const mongoose = require("mongoose");
+const requireAdmin = require("../middleware/requireAdmin");
 const { pdf } = require("@react-pdf/renderer");
 const React = require("react");
 const AudioQuiz = require("../models/AudioQuiz");
@@ -178,27 +179,26 @@ const getPlainQuizPdf = async (req, res) => {
   }
 };
 
-// Kryssord (crossword): blank puzzle page + solution page, as in the generator.
+// Kryssord: the players' page(s) + the answer key (?part=blank | solution | both, default both).
+// Published crosswords for everyone (the bestefar.no list); an unpublished one only for the
+// generator (requireAdmin: open until ACCESS_ENFORCE is on, like the generator's other routes).
 const getCrosswordPdf = async (req, res) => {
   try {
     const quiz = mongoose.isValidObjectId(req.params.id)
       ? await CrosswordShow.findById(req.params.id).lean()
       : null;
     if (!quiz) return res.status(404).json({ error: "Quiz not found" });
-
-    // Older saves stored gridSize as {rows, cols}; newer ones as a number.
-    const gridSize =
-      typeof quiz.gridSize === "object" ? quiz.gridSize?.rows : quiz.gridSize;
-
-    const doc = e(CrosswordPDFDocument, {
-      puzzle: {
-        quizName: quiz.quizName,
-        grid: quiz.grid,
-        placedWords: quiz.placedWords,
-        gridSize: gridSize || 11,
-      },
-    });
-    await sendPdf(res, doc, "Kryssord", quiz.quizName);
+    const send = async () => {
+      const part = ["blank", "solution", "both"].includes(req.query.part) ? req.query.part : "both";
+      const doc = e(CrosswordPDFDocument, { puzzle: quiz, part });
+      await sendPdf(res, doc, part === "solution" ? "Kryssord_fasit" : "Kryssord", quiz.quizName);
+    };
+    if (quiz.isPublic === false) {
+      let allowed = false;
+      requireAdmin(req, res, () => { allowed = true; });
+      if (!allowed) return; // requireAdmin has answered 401/503
+    }
+    await send();
   } catch (err) {
     console.error("❌ Error generating crossword PDF:", err);
     res.status(500).json({ error: "Failed to generate PDF" });

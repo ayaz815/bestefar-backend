@@ -23,8 +23,8 @@ const CrosswordShowSchema = new mongoose.Schema(
     // purpose: quizzes saved before this field existed have no value and stay
     // public (see isPublic !== false checks); new quizzes are created false.
     isPublic: { type: Boolean },
-    words: [{ word: String, clue: String }], // raw input, max 50
-    grid: [[{ type: String, default: null }]], // 15x15, null = black
+    words: [{ word: String, clue: String }], // the author's list as typed
+    grid: [[{ type: String, default: null }]], // rows x cols (old saves 15x15), null = no letter
     placedWords: [PlacedWordSchema],
     totalWords: { type: Number, default: 0 },
     // The frontend has always sent this as a plain number (11 or 13 — the
@@ -35,6 +35,10 @@ const CrosswordShowSchema = new mongoose.Schema(
     // {rows,cols} shape keep loading correctly — only new saves start
     // storing the real number.
     gridSize: { type: mongoose.Schema.Types.Mixed, default: 11 },
+    // Since 30 Dec 2026 the grid is built from the words and saved at its real size
+    // (rows x cols, up to 25 x 25); gridSize is then the longest side. Old saves have none.
+    rows: { type: Number },
+    cols: { type: Number },
   },
   { timestamps: true }
 );
