@@ -323,61 +323,81 @@ test("playShape and the print-out ignore '' and padding in old grids", () => {
   assert.deepStrictEqual(gridLetters(pages({ quizName: "x", grid: [["O", "S", ""]], placedWords: [{ word: "OS", row: 0, col: 0, direction: "across", number: 1 }] }, "solution")[0]), ["O", "S"]);
 });
 
-test("REGRESSION (30 Dec 2026, first crossword made on live): 22 words with long clues = ONE players' sheet, not a 2nd sheet with 2 clues", async () => {
-  const fx = FIX.norge; // "På kryss og tvers av Norge", 17 x 17, built by the new generator on live
-  assert.strictEqual(fx.placedWords.length, 22);
-  await create(body(fx));
-  docs[0].isPublic = true;
-  const id = String(docs[0]._id);
-  const blank = (await call(getCrosswordPdf, { params: { id }, query: { part: "blank" } })).buffer;
-  assert.strictEqual(pageCount(blank), 1, "players' print-out on one sheet");
-  const cell = cellSize(fx.rows, fx.cols, fx.placedWords);
-  assert.ok(cell >= 20 && cell * fx.cols <= 523, `${cell} pt squares (at least 7 mm)`);
-  // both pages draw the same grid size
-  const sizes = pages(fx, "both").map((pg) => {
-    let w = 0;
-    const find = (el) => {
-      if (!el || typeof el !== "object" || w) return;
-      if (Array.isArray(el)) return el.forEach(find);
-      if (typeof el.type === "function") return find(el.type(el.props));
-      if (el.props?.style?.borderRightWidth === 1 && el.props.style.width) w = el.props.style.width;
-      React.Children.forEach(el.props?.children, find);
-    };
-    find(pg);
-    return w;
-  });
-  assert.deepStrictEqual(sizes, [cell, cell]);
-});
-
-test("clue lines: a long clue counts as 2 lines (so the page plan is right), a short one as 1", () => {
-  assert.strictEqual(clueLines({ clue: "Skogens konge", word: "ELG" }, 11), 1);
-  assert.strictEqual(clueLines({ clue: "Instrument med understrenger fra Vestlandet", word: "HARDINGFELE" }, 11), 2);
-  assert.strictEqual(clueLines({ clue: "", word: "OSLO" }, 11), 1, "(mangler ledetråd) (4)");
-  assert.ok(clueLines({ clue: "ord ".repeat(60), word: "AB" }, 12) >= 5);
-});
-
-test("REGRESSION (30 Dec 2026, second live crossword): 19 x 19 with 20 clues = one players' sheet with 1 pt smaller clues", async () => {
-  const fx = FIX.ung; // "Da bestefar var ung", built by the new generator on live
-  assert.deepStrictEqual([fx.rows, fx.placedWords.length], [19, 20]);
-  const layout = pageLayout(fx.rows, fx.cols, fx.placedWords);
-  assert.deepStrictEqual(layout.size, 11, "12 pt clues did not fit with 7 mm squares, 11 pt do");
-  assert.ok(layout.cell >= 20);
-  await create(body(fx));
-  docs[0].isPublic = true;
-  const blank = (await call(getCrosswordPdf, { params: { id: String(docs[0]._id) }, query: { part: "blank" } })).buffer;
-  assert.strictEqual(pageCount(blank), 1);
-  // the clue text is drawn at the size the page plan chose
-  const sizes = new Set();
+// what a page draws: its square size and its clue text size(s)
+const drawn = (pg) => {
+  let cell = 0;
+  const clueSizes = new Set();
   const walk = (el) => {
     if (!el || typeof el !== "object") return;
     if (Array.isArray(el)) return el.forEach(walk);
     if (typeof el.type === "function") return walk(el.type(el.props));
     const st = [].concat(el.props?.style || []);
-    if (st.some((x) => x && x.lineHeight === 1.3)) st.forEach((x) => x && x.fontSize && sizes.add(x.fontSize));
+    if (!cell && el.props?.style?.borderRightWidth === 1 && el.props.style.width) cell = el.props.style.width;
+    if (st.some((x) => x && x.lineHeight === 1.3)) st.forEach((x) => x && x.fontSize && clueSizes.add(x.fontSize));
     React.Children.forEach(el.props?.children, walk);
   };
-  walk(pages(fx, "blank")[0]);
-  assert.deepStrictEqual([...sizes], [11]);
+  walk(pg);
+  return { cell, clue: [...clueSizes] };
+};
+const printed = async (fx, part) => {
+  docs = [];
+  await create(body(fx));
+  docs[0].isPublic = true;
+  return pageCount((await call(getCrosswordPdf, { params: { id: String(docs[0]._id) }, query: { part } })).buffer);
+};
+
+test("REGRESSION (30 Dec 2026, first crossword made on live): 22 words with long clues = ONE players' sheet, not a 2nd sheet with 2 clues", async () => {
+  const fx = FIX.norge; // "På kryss og tvers av Norge", 17 x 17, built by the new generator on live
+  assert.strictEqual(fx.placedWords.length, 22);
+  assert.strictEqual(await printed(fx, "blank"), 1, "players' print-out on one sheet");
+  const cell = cellSize(fx.rows, fx.cols, fx.placedWords);
+  assert.ok(cell >= 20 && cell * fx.cols <= 523, `${cell} pt squares (at least 7 mm)`);
+  assert.strictEqual(drawn(pages(fx, "blank")[0]).cell, cell, "the players' page draws the planned squares");
+});
+
+test("REGRESSION (30 Dec 2026, both live crosswords): the answer key put its last answer alone on a 3rd sheet; now players + answer key = 2 sheets", async () => {
+  for (const fx of [FIX.norge, FIX.ung]) {
+    assert.strictEqual(await printed(fx, "solution"), 1, `${fx.quizName}: answer key on one sheet`);
+    assert.strictEqual(await printed(fx, "both"), 2, `${fx.quizName}: what the quizmaster prints`);
+    // the answer key is planned on its own (its clues wrap more); its squares may be smaller,
+    // never the players' squares smaller for its sake
+    const [players, key] = pages(fx, "both").map(drawn);
+    const plan = pageLayout(fx.rows, fx.cols, fx.placedWords, true);
+    assert.deepStrictEqual(key, { cell: plan.cell, clue: [plan.size] });
+    assert.ok(key.cell >= 16 && key.cell <= players.cell, `${key.cell} pt answer-key squares`);
+    assert.strictEqual(players.cell, cellSize(fx.rows, fx.cols, fx.placedWords));
+  }
+});
+
+test("every test crossword up to 36 words: players' sheet and answer key on one sheet each", async () => {
+  for (const fx of Object.values(FIX).filter((f) => f.placedWords.length <= 36)) {
+    for (const part of ["blank", "solution"]) assert.strictEqual(await printed(fx, part), 1, `${fx.quizName} ${part}`);
+  }
+});
+
+test("clue lines: a long clue counts as 2 lines (so the page plan is right), a short one as 1; an answer beside it leaves less room", () => {
+  assert.strictEqual(clueLines({ clue: "Skogens konge", word: "ELG" }, 11), 1);
+  assert.strictEqual(clueLines({ clue: "Instrument med understrenger fra Vestlandet", word: "HARDINGFELE" }, 11), 2);
+  assert.strictEqual(clueLines({ clue: "", word: "OSLO" }, 11), 1, "(mangler ledetråd) (4)");
+  assert.ok(clueLines({ clue: "ord ".repeat(60), word: "AB" }, 12) >= 5);
+  const candy = { clue: "Rødt sukkertøy på en pinne", word: "KJÆRLIGHETPÅPINNE" };
+  assert.strictEqual(clueLines(candy, 12), 1, "players' page");
+  assert.ok(clueLines(candy, 12, true) >= 2, "answer key: KJÆRLIGHETPÅPINNE takes half the column");
+  assert.ok(clueLines({ clue: "x", word: "Æ".repeat(40) }, 12, true) >= 1, "an answer wider than the column does not break the count");
+});
+
+test("REGRESSION (30 Dec 2026, second live crossword): 19 x 19 with 20 clues = one players' sheet; its answer key fits with 1 pt smaller clues", async () => {
+  const fx = FIX.ung; // "Da bestefar var ung", built by the new generator on live
+  assert.deepStrictEqual([fx.rows, fx.placedWords.length], [19, 20]);
+  const players = pageLayout(fx.rows, fx.cols, fx.placedWords);
+  assert.ok(players.cell >= 20, "players' squares at least 7 mm");
+  const key = pageLayout(fx.rows, fx.cols, fx.placedWords, true);
+  assert.strictEqual(key.size, 11, "12 pt clues beside the answers did not fit, 11 pt do");
+  assert.strictEqual(await printed(fx, "blank"), 1);
+  // the clue text is drawn at the size the page plan chose
+  const [p, k] = pages(fx, "both").map(drawn);
+  assert.deepStrictEqual([p.clue, k.clue], [[players.size], [11]]);
   // the normal size stays when it fits
   assert.strictEqual(pageLayout(FIX.jul.rows, FIX.jul.cols, FIX.jul.placedWords).size, 12);
+  assert.strictEqual(pageLayout(FIX.jul.rows, FIX.jul.cols, FIX.jul.placedWords, true).size, 12);
 });

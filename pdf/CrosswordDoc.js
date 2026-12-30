@@ -2,11 +2,15 @@
 // quizmaster). Page(s) for the players: the grid with numbers, then the clues (Vannrett /
 // Loddrett) with the word length, e.g. "Hovedstaden i Norge (4)". Then the answer key: the same
 // grid filled in, and each clue with its answer. Squares that hold no letter are left white (no
-// black squares to print), the squares are as big as the page allows (max 12 mm), and a long
-// clue list flows on to the next page. An empty clue never shows the answer.
+// black squares to print), the squares are as big as the page allows (max 12 mm; the answer key
+// is planned on its own and may get smaller squares, as its clues wrap more), and a clue list
+// too long for one sheet flows on to the next page. An empty clue never shows the answer.
+const path = require("path");
 const React = require("react");
 const { Document, Page, View, Text, StyleSheet } = require("@react-pdf/renderer");
 require("./registerFonts");
+// the font reader react-pdf itself uses (found through it, so nothing extra to install)
+const fontkit = require(require.resolve("fontkit", { paths: [path.dirname(require.resolve("@react-pdf/font"))] }));
 const { trimGrid } = require("../utils/crossword");
 
 const e = React.createElement;
@@ -51,38 +55,53 @@ const PAGE_ROOM = PAGE_H - MARGIN * 2 - 18 - 62; // minus footer and header
 const COMFORT = 20; // 7 mm: one sheet per table beats bigger squares on two sheets
 const COL_W = (USABLE_W - 22) / 2; // one clue column
 
-// Lines a clue takes in its column (long clues wrap; 30 Dec 2026: a 22-word crossword put its
-// last 2 clues alone on a second sheet because wrapped clues were counted as one line).
-const clueLines = (w, size) => {
+// Lines a clue takes in its column, measured with the real Arial the PDF is drawn in (30 Dec
+// 2026: a 22-word crossword put its last 2 clues alone on a 2nd sheet because wrapped clues
+// were counted as one line; then both live crosswords put their last answer alone on a 3rd
+// sheet: on the answer key the answer, in bold capitals, sits beside the clue and leaves it less
+// room). Words are not split here; react-pdf may split a long one, which only saves a line.
+const FONTS = path.join(__dirname, "fonts");
+const ARIAL = fontkit.openSync(path.join(FONTS, "arial.ttf"));
+const ARIAL_BOLD = fontkit.openSync(path.join(FONTS, "arialbd.ttf"));
+const textWidth = (font, text, size) => (font.layout(text).advanceWidth / font.unitsPerEm) * size;
+const clueLines = (w, size, solved = false) => {
   const text = `${w.clue || "(mangler ledetråd)"} (${[...(w.word || "")].length})`;
-  const perLine = Math.max(10, Math.floor((COL_W - size * 2 - 5) / (size * 0.53)));
+  const room = Math.max(size * 3, COL_W - size * 2 - 5 - (solved ? textWidth(ARIAL_BOLD, w.word || "", size) + 6 : 0));
+  const space = textWidth(ARIAL, " ", size);
   let lines = 1;
   let used = 0;
-  for (const part of text.split(/\s+/)) {
-    if (used && used + 1 + part.length > perLine) {
+  for (const part of text.split(/\s+/).filter(Boolean)) {
+    const wide = textWidth(ARIAL, part, size);
+    if (used && used + space + wide > room) {
       lines++;
-      used = part.length;
-    } else used += (used ? 1 : 0) + part.length;
+      used = 0;
+    }
+    if (wide > room) {
+      lines += Math.ceil(wide / room) - 1;
+      used = wide % room;
+    } else used += (used ? space : 0) + wide;
   }
   return lines;
 };
 // Height of the clue lists under the grid (the longer of the two columns, plus the heading).
-const cluesHeight = (words, size) => {
+const cluesHeight = (words, size, solved) => {
   if (typeof words === "number") return (Math.ceil(words / 2) + 2) * (size * 1.3 + 3);
-  const col = (dir) => words.filter((w) => w.direction === dir).reduce((h, w) => h + clueLines(w, size) * size * 1.3 + 3, 0);
+  const col = (dir) => words.filter((w) => w.direction === dir).reduce((h, w) => h + clueLines(w, size, solved) * size * 1.3 + 3, 0);
   return Math.max(col("across"), col("down")) + 30;
 };
-// Square size + clue text size for the page. Tries the normal clue size first, then 1 pt
+// Square size + clue text size for a page. Tries the normal clue size first, then 1 pt
 // smaller, before giving up on one sheet (30 Dec 2026: "Da bestefar var ung", 19 x 19 with
 // 20 clues, only fitted with 11 pt clues). words: the placed words (or just how many).
-const pageLayout = (rows, cols, words) => {
+// solved: the answer key, planned on its own: its clues wrap more (the answers sit beside
+// them), and as nobody writes in it, its squares may go down to the smallest size.
+const pageLayout = (rows, cols, words, solved = false) => {
   const base = clueFont(typeof words === "number" ? words : words.length);
   const wide = Math.min(MAX_CELL, Math.floor(USABLE_W / cols), Math.floor((PAGE_ROOM - 40) / rows));
   for (const size of [base, base - 1]) {
-    const clueNeed = cluesHeight(words, size) + 18 + 8;
+    const clueNeed = cluesHeight(words, size, solved) + 18 + 8;
     if (rows * wide + clueNeed <= PAGE_ROOM) return { cell: Math.max(MIN_CELL, wide), size };
     const fit = Math.floor((PAGE_ROOM - clueNeed) / rows);
-    if (fit >= COMFORT) return { cell: fit, size };
+    if (fit >= (solved ? MIN_CELL : COMFORT)) return { cell: fit, size };
   }
   return { cell: Math.max(MIN_CELL, wide), size: base }; // big squares, the clues go on to the next page
 };
@@ -154,8 +173,7 @@ const CWPage = ({ puzzle, solved }) => {
   const across = words.filter((w) => w.direction === "across").sort((a, b) => a.number - b.number);
   const down = words.filter((w) => w.direction === "down").sort((a, b) => a.number - b.number);
   const numbers = new Map(words.map((w) => [`${w.row},${w.col}`, w.number]));
-  // the same square and clue sizes on both pages
-  const { cell, size } = rows && cols ? pageLayout(rows, cols, words) : { cell: MAX_CELL, size: clueFont(words.length) };
+  const { cell, size } = rows && cols ? pageLayout(rows, cols, words, solved) : { cell: MAX_CELL, size: clueFont(words.length) };
   const today = new Date().toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric" });
   return e(
     Page,
