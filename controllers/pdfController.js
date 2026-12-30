@@ -1,7 +1,7 @@
 const path = require("path");
 const mongoose = require("mongoose");
 const requireAdmin = require("../middleware/requireAdmin");
-const { pdf } = require("@react-pdf/renderer");
+const { renderPdf } = require("../pdf/renderPdf");
 const React = require("react");
 const AudioQuiz = require("../models/AudioQuiz");
 const Quiz = require("../models/Form"); // Old model for backward compatibility
@@ -47,25 +47,16 @@ async function loadQuizForms(id) {
   return { quizName: quiz.quizName, quizForms };
 }
 
-// In Node, @react-pdf/renderer's toBuffer() resolves to a readable stream
-// (despite the name), not an actual Buffer - collect it into one before
-// sending, otherwise Express can't tell it apart from a plain object and
-// tries (and fails) to JSON-serialize it.
+// The PDF as one Buffer (pdf/renderPdf.js: one at a time, fresh fonts), sent with its name.
 async function sendPdf(res, doc, prefix, quizName) {
-  const pdfStream = await pdf(doc).toBuffer();
-  const chunks = [];
-  await new Promise((resolve, reject) => {
-    pdfStream.on("data", (chunk) => chunks.push(chunk));
-    pdfStream.on("end", resolve);
-    pdfStream.on("error", reject);
-  });
+  const buffer = await renderPdf(doc);
   const safeName = (quizName || "Untitled").toString().trim().replace(/[^\w\- ]+/g, "");
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
     `inline; filename="${prefix}_${safeName || "Untitled"}.pdf"`
   );
-  res.send(Buffer.concat(chunks));
+  res.send(buffer);
 }
 
 const getAudioQuizPdf = async (req, res) => {
